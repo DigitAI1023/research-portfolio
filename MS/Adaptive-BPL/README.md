@@ -264,13 +264,13 @@ TX APPLY가 지시한 `b_n`과 RUN 심볼에서 역으로 추정한 `b_n`을 31�
 
 | TX APPLY bus | RX APPLY bus |
 |---|---|
-| ![TX 기대값과 캡처값](figures/s77-0.png) | ![RX 기대값과 캡처값](figures/s77-1.png) |
+| ![TX 기대값과 캡처값](figures/cfgbus-tx-expected-vs-captured.png) | ![RX 기대값과 캡처값](figures/cfgbus-rx-expected-vs-captured.png) |
 
 기대값과 캡처값 비교입니다. 설정 버스에 기록된 값과 실제 데이터패스 반영을 나누어 확인합니다.
 
 | 로딩 엔진과 TX symbol | 31개 부채널 차이 |
 |---|---|
-| ![BPL과 TX 로딩 비교](figures/s78-0.png) | ![31채널 로딩 차이](figures/s78-1.png) |
+| ![BPL과 TX 로딩 비교](figures/bpl-vs-tx-loading.png) | ![31채널 로딩 차이](figures/loading-diff-31ch.png) |
 
 해당 실행에서 31개 부채널의 로딩 차이가 0입니다. 이 결과의 검증 범위는 해당 관측점·조건입니다.
 

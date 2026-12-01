@@ -99,7 +99,7 @@ Sum은 Cout을 받아 만들어지므로 Sum delay가 Cout delay 위에 얹힙�
 
 | Transistor sizing 변경 | 개선 후 layout |
 |---|---|
-| ![Sizing 변경](figures/r02-p11-0.jpg) | ![개선한 2bit layout](figures/r02-p11-1.png) |
+| ![Sizing 변경](figures/rca-sizing-change.jpg) | ![개선한 2bit layout](figures/rca-layout-improved.png) |
 
 | Critical-path 비교 | 기존 | 개선 후 |
 |---|---:|---:|

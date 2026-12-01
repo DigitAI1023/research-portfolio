@@ -119,7 +119,7 @@ Vc ripple은 두 조건이 6.197 mV와 6.268 mV로 거의 같은데 jitter는 16
 
 | ±1 mV, 1 MHz | ±1 mV, 100 MHz |
 |---|---|
-| ![작은 잡음 1MHz eye](figures/p11-3.png) | ![작은 잡음 100MHz eye](figures/p17-3.png) |
+| ![작은 잡음 1MHz eye](figures/eye-small-noise-1mhz.png) | ![작은 잡음 100MHz eye](figures/eye-small-noise-100mhz.png) |
 
 VCP=1 V, 관측 구간 5 ns~2 µs의 시뮬레이션입니다. RMS jitter는 각각 3.784 ps와 1.439 ps입니다. 위의 ±50 mV 결과와 비교해 진폭 및 주파수 영향을 함께 확인합니다.
 

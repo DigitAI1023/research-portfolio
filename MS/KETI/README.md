@@ -1,4 +1,4 @@
-# 산업통장자원부 과제 DMT Transceiver
+# 산업통상자원부 과제 DMT Transceiver
 
 DAC/ADC 기반 DMT 송수신기. 채널별 SNR에 따른 비트·전력 할당과 FDE를 통해 주파수 선택적 채널에 대응합니다. **삼성 14 nm FinFET 공정으로 tape-out**했습니다.
 

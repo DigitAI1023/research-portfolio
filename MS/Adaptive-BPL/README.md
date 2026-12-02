@@ -1,279 +1,399 @@
-# On-chip Adaptive Bit/Power Loading
+# On-chip Adaptive Bit/Power Loading and Equalization
 
-DMT 유선 송수신기의 bit/power loading을 호스트 PC에서 칩 안으로 옮긴 석사 졸업연구입니다. RX가 파일럿으로 부채널 오차를 측정하고, 같은 다이의 로딩 엔진이 비트와 전력을 계산해 TX 설정 메모리에 직접 씁니다. SPI 왕복과 PC 연산이 링크업 경로에서 빠집니다.
+**온칩 적응형 비트·전력 할당 및 등화를 적용한 DMT 유선 송수신기 — 석사학위논문**
 
-MATLAB 고정소수점 시뮬레이터 → RTL → RFSoC ZCU111 실시간 검증까지 수행했습니다. Back-end(DC synthesis·PnR)는 진행 전이며, **TSMC 28 nm 공정으로 tape-out 예정**입니다.
+DMT 유선 송수신기는 부채널마다 비트 수와 송신 전력을 정하는 비트·전력 할당(BPL)과 주파수 영역 등화(FDE)로 주파수 선택적 채널에 대응합니다. 그런데 한 채널에 맞춘 설정은 채널이 바뀐 뒤의 성능을 보장하지 못하고, 논문에서 비교한 기존 DMT 유선 구현은 할당 프로파일을 칩 밖에서 계산하거나 칩 안에서는 등화기만 적응시켰습니다. 석사학위논문에서는 수신 파일럿 오차만으로 비트 할당, 송신 전력 할당 계수, 수신 데이터 이득, FDE 계수를 모두 칩 안에서 갱신하는 실시간 DMT 송수신기를 설계해 RFSoC에서 검증하고, 같은 TX/RX DSP를 28 nm CMOS로 배치·배선(P&R)했습니다. **적응 루프에 호스트가 없어, 채널이 바뀐 뒤 할당 프로파일과 등화기를 칩 안에서 모두 복원합니다.**
 
-**사용 도구** — MATLAB (고정소수점 시뮬레이터 · HDL 자동 생성 · SPI 제어) · VHDL · ModelSim (bit-exact 검증) · Xilinx Vivado · Tcl · RFSoC ZCU111
+**사용 도구** — RTL 설계 · ZCU111 RFSoC (프로그래머블 로직 · RF data converter · VIO/ILA · SPI) · TSMC 28 nm HPC+ 표준 셀 합성·P&R·ECO · RedHawk (VCD 기반 전력·IR-drop 해석)
+
+| | |
+|---|---|
+| 제목 | *A Discrete Multitone Wireline Transceiver With On-Chip Adaptive Bit and Power Loading and Equalization* |
+| 학위논문 | DGIST 석사학위논문 (2027) · 심사 통과 (2026-11) |
+| 분야 | 고속 유선 통신 DSP · DMT 송수신기 · 적응 신호처리 |
+| 구현 | RTL → RFSoC 실시간 검증 → 28 nm P&R |
+| 대표 결과 | 변경된 채널, 2.80 Gb/s에서 BER 1.4 × 10⁻¹ → 1.8 × 10⁻⁷ (RFSoC 실측, 온칩 적응) |
 
 ---
 
-## 1. 시스템 구조
+## 1. 배경 — 채널 변화와 비트·전력 할당
 
-![System feedback loop](figures/sys-feedback.png)
+DMT는 전송 대역을 서로 직교하는 부반송파로 나누고 각 부채널에 QAM 심볼을 싣습니다. CP가 채널 임펄스 응답을 덮고 FFT 구간이 맞으면 부채널마다 `Y_k = H_k·X_k + V_k`로 쓸 수 있어서, 복소 계수 하나로 채널을 보상하는 원-탭 FDE(`Z_k = W_k·Y_k`)가 성립합니다. 또 부채널 품질에 따라 비트 수(QAM 차수)와 송신 전력을 따로 정할 수 있어, 주파수에 따라 품질이 크게 달라지는 채널에서도 대역을 세밀하게 쓸 수 있습니다.
 
-RX의 FDE 출력에서 부채널별 오차에너지를 측정하고, 로딩 엔진이 결정한 비트·전력·수신 이득을 TX/RX 설정 레지스터에 반영합니다. 호스트 SPI 왕복 없이 다이 내부에서 닫히는 경로입니다.
+![Conceptual bit and power loading](figures/thesis-bpl-concept.png)
 
-![BPL engine block diagram](figures/engine-block.png)
+비트 할당은 좋은 부채널에 높은 QAM 차수, 나쁜 부채널에 낮은 차수를 주고(a), 전력 할당은 채널 응답에 맞춰 부채널 진폭을 조정합니다(b). 빨간 곡선은 예시 채널 응답입니다.
 
-엔진은 측정(SNR 측정 블록) → 로딩 계산(비트 배정 · 전력 계수 블록) → 적용·상태 판단(적용 제어 · 적응 상태 블록)으로 구성됩니다.
+다중 분기(multidrop) 메모리 채널에서는 스텁과 연결점의 임피던스 불연속이 반사를 만들고, 직접 신호와 반사 신호가 상쇄되는 주파수에 노치가 생깁니다. 물리 경로가 고정돼 있어도 부채널 응답은 천천히 변합니다. 온도에 따라 도체 손실과 적층판의 유전 특성이 바뀌고, 공급·바이어스 드리프트가 드라이버와 종단 임피던스를 바꾸며, 열팽창과 기계적 크리프가 커넥터·소켓 접촉을 바꿔 노치의 깊이와 주파수를 옮깁니다. CP 안에 남은 샘플링 위상 드리프트는 모든 부채널의 위상을 돌립니다. 각 효과는 DMT 심볼 하나보다 느리지만, 할당을 다시 정하는 간격 동안 쌓입니다.
 
-### off-chip 대비
+![Conceptual tracking of a slowly changing subchannel](figures/thesis-channel-drift-concept.png)
 
-| | off-chip (host) | on-chip (pilot 기반) |
+천천히 변하는 부채널의 개념도입니다. 이득이 줄고 위상이 도는 동안(a), 고정 FDE의 16-QAM 성상은 기준점(검은 +)에서 벗어나고 적응형 FDE의 성상은 기준점에 머뭅니다(b).
+
+FDE만으로는 부족합니다. 강하게 감쇠된 부채널을 역으로 보상하면 잡음도 함께 커지고, 새 노치가 생긴 고차 QAM 부채널은 원래의 비트 할당을 유지할 SNR을 잃습니다. **그래서 실제 수신 신호에서 품질을 관측해 FDE와 비트·전력 할당을 함께 다시 맞춰야 합니다.**
+
+---
+
+## 2. 시스템 구조와 신호 흐름
+
+제안한 송수신기는 연속 데이터 전송을 위한 신호처리 데이터패스와, 수신 신호 품질에 따라 송·수신 설정을 갱신하는 적응 경로로 이루어집니다. 적응 경로는 수신 데이터패스 안에서 관측한 파일럿을 쓰므로, 적응 라운드마다 외부 호스트가 신호 품질을 분석하거나 할당 프로파일을 다시 계산할 필요가 없습니다.
+
+![64-way DMT RTL datapaths and the on-chip adaptation loop](figures/thesis-architecture.png)
+
+64-way DMT RTL 데이터패스와 온칩 적응 루프입니다. 파란 블록이 수신 파일럿을 관측하고, 파란 점선으로 FDE 계수·데이터 이득·송신 설정을 되돌려 씁니다.
+
+| 경로 | 처리 순서 |
+|---|---|
+| TX | PRBS/QAM 매핑 → 전력 할당 → 파일럿/데이터 선택 → 64-point 실수 출력 IFFT → 출력 시프트 → CP/프레임 FIFO → TX 샘플 재정렬 |
+| RX | 샘플 정렬(ADC 입력의 디지털 보정 포함) → 동기/CP 제거 → 64-point FFT → FDE `W_k` → 데이터 이득 `g_k` → QAM 복조 → PRBS/BER 카운트 |
+| 적응 | 파일럿 SS-LMS 엔진이 FFT 출력과 파일럿 오차로 `W_k` 갱신 · EVM 모니터가 부채널별 파일럿 오차 에너지 누적 · BPL 엔진이 `b_k`, `c_k`, `g_k`를 계산해 TX/RX 설정에 기록 |
+
+송·수신 DSP는 모두 한 번에 64개 시간 영역 샘플을 처리하는 병렬 구조라서, 유효 샘플이 연속으로 들어오면 샘플 처리량은 DSP 클럭의 64배입니다. 64-point 실수 출력 IFFT는 31개 독립 복소 부채널과 실수 DC·Nyquist 입력으로 실수 샘플 64개를 만듭니다. 켤레대칭(Hermitian symmetry) 처리를 IFFT 구조 안에 넣어 별도의 매핑 블록이 없고, DC와 Nyquist는 0으로 두어 31개 복소 부채널이 데이터를 모두 싣습니다. 부채널마다 QAM 차수와 송신 진폭을 따로 설정할 수 있습니다. RX에서는 FIFO가 샘플을 저장·재배열해 64-way 입력 스트림에서 FFT 구간을 바르게 조립합니다.
+
+**신호 품질 측정, 비트 할당, 계수 생성은 여러 파일럿 심볼에 걸쳐 동작하는 제어 경로에 두고 수신 데이터 처리와 분리해서, 적응하는 동안에도 프레임 전송이 계속됩니다.**
+
+부채널 k의 설정은 다음 네 가지입니다.
+
+| 파라미터 | 역할 | 갱신 |
 |---|---|---|
-| 측정 | QAM-4 pilot, 링크업 시 1회 | QAM-4 pilot, frame마다 연속 |
-| 계산 | 호스트 PC (float) | 칩 내부 정수 연산 (shift / compare / isqrt 1개) |
-| 로딩 전달 | SPI writeback | on-die: RX engine → TX 설정 메모리 |
-| 재측정 | 없음 (1회성) | 주기적 자동 |
-| 호스트 의존 | 필요 | 불필요 |
+| `b_k` | 부채널 비트 수, 곧 QAM 차수 (비활성 부채널은 0) | BPL 엔진 |
+| `c_k` | 송신 전력 할당 계수. IFFT 입력 `X_k = c_k·S_k` (`S_k`: 정규화한 기준 QAM 심볼) | BPL 엔진 |
+| `g_k` | 수신 데이터 이득. 데이터 구간에서만 판정 격자를 맞춤 | BPL 엔진 |
+| `W_k` | 복소 FDE 계수. 채널 보상용으로 따로 저장 | 파일럿 SS-LMS 엔진 |
 
-관측하는 물리량은 선형 SNR로 동일합니다. 차이는 측정 정확도가 아니라 **호스트 없이 · 빠르게 · 계속** 본다는 점입니다.
-
----
-
-## 2. 정수 연산 기반 측정 → 결정 체인
-
-나눗셈·로그·LUT 없이 shift와 비교만으로 구현했습니다.
-
-**측정** — `E_acc[48b] = Σ|X_FDE − ref|²`
-프레임당 pilot 8 symbol을 누적하고 누산기를 프레임 경계에서 초기화하지 않습니다. 112 frame(896 symbol)을 모아 `win_full`에서 한 번만 결정합니다. 8 symbol만으로 결정하면 σ = 1.32 dB로 dead-band 문턱(0.51 dB)보다 커져 측정잡음을 추종합니다.
-
-**Dead-band** — 비교기 2개 + SPI 상수로 비대칭 문턱을 둡니다.
-
-| 방향 | 조건 | 문턱 | 동작 |
-|---|---|---|---|
-| 나빠짐 | E ≥ E_est · (1 + 2⁻³) | +0.51 dB | 즉시 반영 |
-| 좋아짐 | E ≤ E_est · 2⁻² | −6.02 dB | 그때만 반영 |
-
-채널이 변하지 않으면 로딩도 변하지 않습니다. 대칭 문턱보다 BER과 data rate 모두 유리해 이 방식을 택했습니다.
-
-**Bit loading (shift-LC)** — 다음 비트의 추가 전력이 `E · 2^b`이므로 정수에서는 `E << b` 한 번입니다. `argmin(E << b)` 채널에 +1 비트를 주고 그 채널 가격을 `<<1` 합니다.
-
-**Power coefficient** — `pw = (E<<b) − E [56b]`, `rt = ⌊√pw⌋` (자리별 정수 sqrt, 31채널이 1개를 시분할), `amp = C_b(b) · rt`. 환산 상수 K는 설계 상수라 PC가 √K를 `C_b`에 넣어 SPI로 씁니다. 칩 안에 K가 없습니다.
-
-**Lock 판정** — `stable = (b_n 무변경) AND (upd ≤ N_upd_tol)`. stable이 연속 `K_LOCK(=4)`회면 FSM이 ADAPT → LOCKED로 갑니다. 수렴 실패 대비로 watchdog을 둡니다.
-
-**APPLY** — 설정 메모리 110 word (TX 48: QAM_sel I/Q ×16, coeff ×31, shift_mux ×1 / RX 62: qam_mode ×31, en_channel ×31)
-
-### RTL 신호 폭
-
-| 신호 | 폭 | 근거 |
-|---|---:|---|
-| `E_acc` | 48b | 관측 최대 7.13e7 (27b), 여유 3.9e6배 |
-| `E << b` | 56b | 48b + b_max 8 |
-| `pw` | 56b | 2⁵⁶−1 포화 |
-| `isqrt(pw)` | 18b | 관측 ~16b |
-| `√K` | 16b | Ksint = 19,672 |
-| `C_b` | 14b | b=2 항목 13,910 |
-| `coeff` | 7b | = N_bit_DAC, 이진소수점 = 7 − shift_mux_sel |
-| `shift_mux_sel` | 3b | 31채널 공유 지수 |
+`b_k`, `c_k`, `g_k`가 할당 프로파일입니다. 한쪽에서만 QAM 차수가 바뀌면 같은 심볼에서 만들고 복원하는 비트 수가 달라지므로, BPL 엔진이 만든 하나의 프로파일이 내부 설정 쓰기 경로로 송·수신 설정을 함께 갱신합니다. 프로파일을 쓴 뒤에는 설정한 프레임 수만큼 기다렸다가 측정을 다시 시작합니다. 현재 송신부의 진폭 설정 중 부채널별 `c_k`는 칩에서 갱신하지만, DAC 구동 진폭을 정하는 공통 송신 설정은 호스트가 처음 설정한 값을 유지합니다.
 
 ---
 
-## 3. 프레임 구조와 TX FSM
+## 3. 프레임 구조와 파일럿 운용
 
-![TX frame FSM](figures/tx-frame-fsm.png)
+RFSoC 측정 구성에서 DMT 심볼은 64 샘플에 8 샘플 CP가 붙습니다. 프레임은 동기 시퀀스와 제로 패딩 1,024 샘플 뒤에 DMT 심볼 896개가 이어진 65,536 샘플이고, 2.048 GS/s에서 32 µs입니다.
 
-한 프레임 = 1024 clk = 65,536 sample. `zeros1(384) + SS(256) + zeros2(384) + Pilot(8×72 = 576) + DMT symbol(888×72 = 63,936)` 구성입니다. Pilot이 8의 배수인 이유는 1 symbol(72 sample)과 64-way 경계의 최소공배수가 576 sample이기 때문입니다. Framing overhead는 1,600 / 65,536 = **2.44 %** 입니다.
+![BOOT and RUN frames and pilot-window generation](figures/thesis-boot-run-frame.png)
 
-![FDE gain stage](figures/fde-gain-stage.png)
+BOOT·RUN 프레임(a)과 파일럿 창을 만드는 구조(b)입니다. (a)의 구간 길이 비율은 실제와 다릅니다.
 
-FDE 이득단 데이터패스입니다. 레거시 경로와 g 경로를 `gain_en`으로 고릅니다. `gain_en`이 0이면 off-chip 동작과 비트 단위로 동일합니다. 전환 프레임의 데이터창은 아직 BOOT 파일럿이므로 `fde_g_live` 커밋 래치로 막습니다.
+| 단계 | 프레임 구성 | 용도 |
+|---|---|---|
+| BOOT | 896 심볼 모두 파일럿 | 부채널별 오차 측정, 초기 할당 프로파일 생성 |
+| RUN | 파일럿 8 + 데이터 888 심볼 | 데이터를 보내면서 주기적으로 측정·추적 |
+
+송·수신 설정이 기록된 뒤에야 송신기가 RUN으로 넘어갑니다. 초기 측정 구간과 데이터 전송 중의 주기적 측정 구간을 나눠서, 같은 적응 경로로 초기화와 추적을 모두 처리합니다.
+
+파일럿은 송·수신이 공유하는 PRBS 기준으로 만든 4-QAM 심볼이고, 데이터와 다른 기준 진폭으로 보냅니다. 수신기는 같은 PRBS로 기준 파일럿을 재생성해 받은 파일럿과 비교합니다. **데이터의 QAM 차수나 전력 계수가 바뀌어도 파일럿 기준은 그대로라서, 적응 라운드가 바뀌어도 같은 기준으로 오차를 비교할 수 있습니다.** 파일럿 구간에서는 수신 데이터 이득을 우회해, 품질 측정 기준과 데이터 판정 기준을 분리했습니다.
+
+측정 창은 여러 프레임에 걸쳐 유효 파일럿을 모읍니다. 부채널당 누적 심볼 수를 `N_acc`, 프레임당 파일럿 수를 `N_pilot`, 프레임 주기를 `T_frame`이라 하면 획득 시간은 약 `⌈N_acc / N_pilot⌉ · T_frame`입니다. `N_acc` = 896, `N_pilot` = 8이면 112 프레임, 3.584 ms입니다. 한 라운드에는 여기에 계산, 설정 쓰기, 정착 구간이 더해집니다. 누적 길이를 늘리면 추정값의 변동은 줄지만 채널 변화에 대한 응답은 느려집니다.
 
 ---
 
-## 4. MATLAB 고정소수점 시뮬레이터
+## 4. EVM 기반 온칩 비트·전력 할당
 
-`simDMT_64_64way_SL_BPL_adaptive.m`. 공통 조건: SER 목표 1e-4, K_LOCK = 4, s_dn = 3, s_up = 2, clk 500 MHz, iteration마다 AWGN realization 변경.
+### 4.1 파일럿 오차 측정
 
-### 4.1 평탄 채널 — 16 dB thru
+등화된 파일럿 `Z_k[n]`과 재생성한 기준 파일럿 `D_k[n]`의 차이 `e_k[n] = D_k[n] − Z_k[n]`로 부채널 품질을 잽니다. 실수·허수 오차를 각각 제곱해 더한 오차 에너지를 부채널마다 `N_acc`개 누적해 `E_k = Σ|e_k[n]|²`를 만듭니다. 누적은 파일럿 창과 valid 조건이 모두 참일 때만 진행되고, 부채널마다 누적기가 따로 있어 31개 부채널을 같은 측정 창에서 관측합니다. 이미 아는 파일럿과 직접 비교하므로 데이터 판정에 의존하지 않습니다.
+
+부채널 EVM은 `EVM_k = √(E_k / E_ref,k)`입니다(`E_ref,k`: 같은 창의 기준 파일럿 에너지 합). **BPL 엔진은 정규화하기 전의 `E_k`를 그대로 비교해 비트를 할당하므로, 적응 라운드마다 로그·dB 변환을 할 필요가 없습니다.**
+
+### 4.2 데드밴드와 비트 할당
+
+![Deadband-based estimate retention and bit loading](figures/thesis-deadband-bit-loading.png)
+
+데드밴드로 오차 추정값을 갱신하거나 유지하고(a), 비트 예산과 최대 비트 제약 아래에서 비용이 가장 작은 부채널에 비트를 더해 갑니다(b).
+
+측정 창마다 나온 오차 에너지를 그대로 쓰면 작은 관측 변동에도 비트 할당이 계속 바뀔 수 있습니다. 그래서 부채널마다 유지된 오차 추정값 `E_est,k`를 두고, 새 측정값이 열화 임계값 이상이거나 개선 임계값 이하일 때만 갱신합니다. 임계값은 기존 추정값에 대한 상대값이고, 열화와 개선에 다른 범위를 줄 수 있습니다. 오차가 커지는 부채널에는 빠르게 반응하고, 작은 개선으로는 프로파일을 바꾸지 않습니다. BOOT와 적응 재시작 직후의 첫 측정은 데드밴드 없이 추정값을 초기화합니다. 라운드마다 추정값이 갱신된 부채널 수도 보고해, 비트 할당 변화 여부와 함께 안정성 판단에 씁니다.
+
+비트 할당은 margin-adaptive 방식으로, 목표 비트 예산 `B_sum`에 필요한 송신 에너지를 줄이는 쪽으로 동작합니다.
+
+1. 각 부채널을 설정한 최소 비트로 초기화합니다.
+2. 비트를 더 줄 때의 증분 에너지(`∝ E_est,k · 2^b_k`)가 가장 작은 부채널을 골라 1비트를 더합니다. 같은 비트 수라면 오차가 작은 부채널이 먼저 뽑히고, 이미 비트를 많이 받은 부채널은 비용이 커집니다.
+3. 최대 비트에 이른 부채널은 지원 QAM 범위를 넘지 않도록 이후 선택에서 뺍니다.
+4. 총 비트가 `B_sum` 이상이 되거나 고를 부채널이 없으면 끝냅니다.
+
+모든 부채널이 상한에 닿으면 예산 전에 끝날 수 있으므로, 데이터율과 BER을 해석할 때는 `B_sum`과 최종 `Σb_k`를 모두 확인합니다. 같은 예산에서도 주파수 선택적 열화가 생기면 오차가 큰 부채널의 비트가 줄고 품질이 좋은 부채널로 재분배될 수 있습니다.
+
+### 4.3 송신 계수와 수신 이득 생성
+
+같은 오차 조건에서 QAM 차수가 높으면 더 높은 수신 SNR이 필요하고, 같은 QAM 차수라도 품질이 나쁜 부채널은 더 많은 송신 에너지가 필요합니다. 계수 생성기는 이 관계를 갭 근사 형태의 필요 에너지 지표로 표현합니다. 생략한 비례 상수는 목표 오류율이 정하는 SNR 갭입니다.
+
+```
+필요 에너지       ∝ E_est,k · (2^b_k − 1)
+송신 계수 코드    C_k^code ≈ Quantize( α · √(E_est,k · (2^b_k − 1)) / Q(b_k) )
+수신 데이터 이득  g_k ≈ 2^(1 − ⌈b_k / 2⌉) · C_pilot^code / C_k^code
+```
+
+`Q(b_k)`는 정수 QAM 성상의 RMS 진폭, `α`는 공통 스케일링입니다. QAM 차수별 정규화 정보는 LUT에 두고, 정수 제곱근과 유한 정밀도 변환으로 계산합니다. 비활성 부채널의 코드는 0입니다. 공통 진폭 조정으로 코드를 표현 범위에 맞추며, 부채널 간 상대 전력 할당은 공통 DAC 구동 설정과 구분됩니다.
+
+FDE는 파일럿을 기준으로 진폭과 위상을 맞추기 때문에, 데이터에 다른 전력 계수를 쓰면 FDE 출력의 QAM 격자가 복조기의 기준 격자와 달라질 수 있습니다. `g_k`가 이 차이를 데이터 구간에서만 보정하므로, 파일럿과 데이터가 같은 `W_k`를 함께 씁니다.
+
+31개 부채널의 계수는 제곱근·계수 변환 경로를 공유해 차례로 계산하므로, 64-way 데이터패스와는 다른 처리 주기로 동작합니다. `c_k`와 `g_k`는 `b_k`와 함께 하나의 프로파일로 전달돼, 서로 다른 라운드에서 계산한 값이 섞여 적용되지 않습니다.
+
+![Internal organization of the adaptation engines](figures/thesis-adaptation-engines.png)
+
+적응 엔진의 내부 구성입니다. (a) BPL 엔진, (b) 계수 저장과 쓰기 중재를 포함한 파일럿 기반 등화기 갱신 엔진.
+
+---
+
+## 5. 파일럿 기반 SS-LMS 등화와 공동 적응 제어
+
+### 5.1 SS-LMS 계수 갱신
+
+FDE 출력은 `Z_k[n] = W_k · Y_k[n]`이고, 파일럿 적응 오차는 `D_k[n] − Z_k[n]`입니다. `W_k`는 이 파일럿 오차와 등화 전 FFT 출력 `Y_k`로 학습하므로, 데이터 판정 오차가 갱신 기준으로 되먹임되지 않습니다.
+
+![Pilot-based sign-sign LMS adaptation](figures/thesis-ss-lms.png)
+
+오차와 입력의 부호 곱으로 실수·허수 기울기를 만들고(a), 창 동안 누적한 뒤 창 끝에서 스텝과 정규화를 적용해 FDE 계수를 갱신합니다(b).
+
+부호-부호 LMS는 복소 입력과 오차의 전체 진폭을 곱하는 대신 부호만 씁니다. 입력 부호를 `s_xR`, `s_xI`, 오차 부호를 `s_eR`, `s_eI`라 하면 갱신 방향은 아래와 같고, 복소 오차와 입력 켤레의 곱에 해당합니다. 각 부호는 음수·0·양수 세 값을 구분합니다.
+
+```
+실수부 방향:  s_eR·s_xR + s_eI·s_xI
+허수부 방향:  s_eI·s_xR − s_eR·s_xI
+```
+
+한 측정 창의 파일럿은 같은 기준 FDE 계수로 관측합니다. 창이 끝나면 누적한 부호 갱신값에 설정 스텝을 곱하고 `⌈log2 N_acc⌉ + 1` 비트 시프트해, 실제로 관측한 파일럿 수로 정규화합니다. 실수·허수 증분은 0 방향으로 절사하고, 후보 계수는 표현 범위로 포화시킵니다. 후보는 따로 저장했다가, LMS 갱신 경로와 수동 계수 쓰기 경로가 모두 쉬는 안전한 갱신 구간에 반영합니다. 스텝이 크면 채널 변화에 빨리 반응할 수 있지만 정상상태 변동이 커질 수 있고, 작으면 회복에 라운드가 더 필요할 수 있습니다.
+
+### 5.2 공동 적응 제어와 자동 감시
+
+할당 측정과 FDE 적응은 같은 파일럿 측정 창을 공유합니다. 할당 경로는 등화 파일럿과 기준 파일럿을, FDE 경로는 여기에 등화 전 FFT 출력을 더 씁니다. 이 신호들은 FFT, 복소 곱셈, 파이프라인을 거치며 지연이 서로 다르므로, 데이터와 valid 지연을 같은 심볼 기준으로 맞췄습니다.
+
+![Timing of one adaptation round](figures/thesis-adaptation-round.png)
+
+ADAPT 상태의 한 라운드입니다. 측정 → 계산 → 적용(TX/RX 프로파일 쓰기) → 정착을 거쳐 이전 프로파일이 새 프로파일로 바뀝니다.
+
+측정 창이 끝나면 할당 제어기가 데드밴드 처리 → 비트 할당 → TX/RX 계수 생성을 차례로 시작하고, 그동안 FDE 경로는 같은 창에서 누적한 갱신을 확정합니다. 다음 측정은 프로파일 쓰기가 적용되고 정해진 프레임 대기가 끝난 뒤에 시작합니다. 계산된 FDE 계수는 안전한 갱신 구간에 적용합니다.
+
+| 링크 상태 | 동작 |
+|---|---|
+| IDLE | 초기 설정과 시작 요청 대기 |
+| BOOT | 첫 신호 품질 측정과 프로파일 생성 |
+| ADAPT | 같은 측정·계산 라운드 반복 |
+| LOCKED | 종료 조건 뒤 할당 프로파일 유지. FDE 추적은 켜 두면 계속 |
+
+비트 할당이 이전 라운드와 같고 추정값이 갱신된 부채널 수가 허용치 이하인 라운드를 안정 라운드라 하고, 안정 라운드가 `K_LOCK`회 이어지면 LOCKED로 들어갑니다. 최대 라운드 수에 이르거나 외부 freeze 요청이 와도 LOCKED로 들어가므로, LOCKED는 진입 원인과 함께 해석합니다.
+
+채널 변화 시연에 쓴 자동 감시 모드에서는 BPL 엔진이 주기적으로 파일럿 오차 에너지를 재고, 유지된 추정값 대비 열화 임계값과 비교합니다. **열화가 설정한 수의 감시 창 동안 이어지면, 칩 안의 제어기가 호스트 relock 명령 없이 적응을 다시 시작합니다.** 프로파일이 다시 안정되면 LOCKED로 돌아가 감시를 재개하므로, 한 번 수렴한 뒤에도 이후의 채널 변화에 대응합니다.
+
+---
+
+## 6. RFSoC 프로토타입과 제어된 채널 변화
+
+### 6.1 실시간 송수신기 통합
+
+송·수신 DMT 데이터패스와 두 적응 엔진(BPL 엔진, 파일럿 기반 FDE 갱신 엔진)을 ZCU111 RFSoC 보드의 프로그래머블 로직에 구현하고, DAC/ADC는 XM500 인터페이스 보드로 외부 유선 채널에 연결했습니다. **송신 비트 생성과 DMT 변조부터 수신 동기화, 복조, 오류 카운트까지 모든 처리가 FPGA 안에서 연속으로 동작하고, 호스트는 초기 설정과 내부 상태·측정 결과 판독을 맡습니다.** 시험용 FIR 채널 전환은 VIO 코어로 따로 제어합니다. 수신 샘플을 호스트로 옮겨 소프트웨어로 복조하지 않으므로, 실제 DAC/ADC와 인터커넥트의 영향을 포함한 채로 많은 비트의 오류를 누적할 수 있습니다.
+
+![RFSoC block design for real-time verification](figures/thesis-rfsoc-block-design.png)
+
+실시간 검증용 RFSoC 블록 설계입니다. TX DSP에서 FIR 채널과 2.048 GS/s DAC를 거쳐 채널 보드, ADC, RX DSP로 이어집니다. EVM 모니터의 파일럿 오차 측정을 받는 적응형 BPL과, RX DSP 출력을 받는 적응형 FDE가 점선 경로로 송·수신 설정을 갱신합니다.
 
 | 항목 | 값 |
 |---|---|
-| Data rate | 65.04 Gb/s |
-| mean BER | 3.04e-04 |
-| Lock | iteration 4 |
+| IFFT/FFT | 64-point, 최대 31 복소 부채널 |
+| DSP 클럭 / 샘플링 | 32 MHz, 64-way 병렬 → 2.048 GS/s |
+| 부채널 간격 | 32 MHz (= 2.048 GS/s ÷ 64) |
+| 유효 분해능 (송신 출력·수신 입력) | 7 bit |
+| 설정·관측 경로 | SPI (적응 조건 설정·상태 접근) · ILA (파일럿 오차·적응 상태·프로파일 적용 시점) · 성상도 스캐너 · BER 카운터 |
 
-<table>
-<tr>
-<td width="50%"><img src="figures/sim-snr-thru.png" alt="Estimated SNR, 16dB thru"></td>
-<td width="50%"><img src="figures/sim-snr-hold.png" alt="Per-iteration pilot measurement"></td>
-</tr>
-<tr>
-<td>부채널별 추정 SNR. 문턱 아래로 내려간 톤 0개.</td>
-<td>iteration마다 측정값은 흔들리지만 dead-band가 굵은 선(held estimate)을 유지합니다.</td>
-</tr>
-</table>
+부채널 간격과 DSP 클럭이 같은 것은 병렬 way 수가 FFT 크기(64)와 같은 이 구성에서만 성립합니다. 8절의 750 MHz는 28 nm 구현 조건이며 RFSoC 측정 클럭이 아닙니다. 관측 경로를 함께 써서, 계수가 갱신된 것과 그 결과로 링크 성능이 바뀐 것을 구분했습니다.
 
-![Dead-band activity and lock](figures/sim-deadband-lock.png)
+송·수신 DSP가 같은 RFSoC 안에 있어서, 수신측 BPL 엔진이 송신 비트 할당과 진폭 계수를 내부 설정 경로로 직접 씁니다. 송·수신 칩이 물리적으로 분리된 링크라면 이 설정을 전달할 back-channel이 필요합니다.
 
-갱신 채널 수와 연속 stable 회차. iteration 4에서 LOCKED입니다.
+### 6.2 MDB 채널과 FIR로 만든 채널 변화
 
-### 4.2 Notch 채널 — CableBKP 16 dB, 0.995 m (S21)
+DAC와 ADC는 다중 분기 버스(MDB)로 연결했고, 보드·케이블·변환기 연결은 실험 내내 그대로 두었습니다. 채널 응답은 DAC 앞의 프로그램 가능 FIR로 바꿨습니다. 기준 상태는 identity FIR이고, 반사로 인한 채널 변화는 같은 물리 MDB 연결에서 2탭 반사 응답 `y[n] ≈ 0.8x[n] + 0.2x[n−2]`를 프로그램해 재현했습니다. 수신기는 디지털 FIR과 물리 MDB가 결합된 응답을 봅니다.
 
-| 항목 | 값 |
+![RFSoC-based multidrop-bus measurement setup](figures/thesis-mdb-setup.png)
+
+RFSoC 기반 MDB 측정 셋업(왼쪽)과, 송신 경로의 프로그램 가능 FIR로 채널 응답을 바꾸는 방법(오른쪽)입니다.
+
+FIR 채널은 DSP 클럭마다 연속된 16-bit 샘플 64개를 처리하고, 지연 0·2·4 샘플의 세 경로에 계수 c₀·c₂·c₄를 곱해 더합니다. 할당과 BER 결과는 보드 구조에서 추정한 응답이 아니라, 변화 전후에 측정한 종단간 응답(FIR + 변환기 + 인터페이스 보드 + 케이블 + MDB)으로 해석했습니다.
+
+### 6.3 측정 조건
+
+| 항목 | 조건 |
 |---|---|
-| Data rate | 40.76 Gb/s |
-| mean BER | 3.39e-04 |
-| Lock | iteration 4 |
+| 측정 프레임 | 65,536 샘플 = 32 µs, 4-QAM 파일럿 8 + 데이터 888 심볼 |
+| 유효 데이터율 | (데이터 심볼당 총 할당 비트 × 888) ÷ 32 µs. 심볼당 101 비트이면 2.80275 Gb/s |
+| 파일럿 EVM | `√(E_k ÷ 기준 에너지)`, 부채널당 기준 에너지 2 × 1,024² × 896 (파일럿 I/Q ±1,024, `N_acc` = 896). 집계 EVM은 31개 부채널의 오차·기준 에너지를 각각 합해 같은 방식으로 계산 |
+| BER | PRBS-15와 위상을 맞춘 비부호화(uncoded) BER = 오류 비트 ÷ 관측 비트, 온칩 카운터 |
+| 측정·정착 주기 | 파일럿 896개 누적 112 프레임(3.584 ms) + 계수 갱신 후 정착 4 프레임(128 µs) = 116 프레임(3.712 ms) |
 
-![Estimated SNR, notch channel](figures/sim-snr-notch.png)
-
-SNR이 문턱 아래인 톤이 9개입니다. 해당 부채널에는 비트를 할당하지 않습니다.
-
-<table>
-<tr>
-<td width="50%"><img src="figures/sim-converge-ser.png" alt="SER/BER convergence"></td>
-<td width="50%"><img src="figures/sim-converge-rate.png" alt="Net data rate convergence"></td>
-</tr>
-<tr>
-<td>적응 수렴 — 부채널 평균 SER과 BER.</td>
-<td>순 data rate. lock 이후 변동 없음.</td>
-</tr>
-</table>
-
-### 4.3 FXP 골든 출력 — RTL 대조 기준
-
-RTL을 bit-exact로 맞출 기준이 되는 고정소수점 시뮬레이터의 최종 출력입니다. `SimulationFigure/loopback_onchip/`, loopback 조건 · on-chip 엔진 모드.
-
-![SER per subchannel](figures/fxp-ser-per-subchannel.png)
-
-31개 부채널의 SER이 균일합니다. 목표 SER 선(빨강)보다는 위에 있으나, 비트당 오류율 기준 **BER = 2.16e-05**로 목표 1e-4를 만족합니다.
-
-<table>
-<tr>
-<td width="50%"><img src="figures/fxp-constellation-qam16.png" alt="RX constellation QAM-16"></td>
-<td width="50%"><img src="figures/fxp-constellation-qam32.png" alt="RX constellation QAM-32"></td>
-</tr>
-<tr>
-<td><b>QAM-16</b> — EVM −20.4 dB, 관측 구간 내 심볼 오류 0</td>
-<td><b>QAM-32</b> — EVM −22.8 dB, SER 1.29e-04</td>
-</tr>
-</table>
+정착 구간은 갱신된 설정에서 신호가 안정될 시간이며, BPL 엔진 자체의 연산 지연과는 별개입니다. 측정 구간마다 채널 상태, 할당 프로파일, 엔진 설정을 기록했고, BER과 성상도는 같은 할당 설정에서 따로 취득했습니다.
 
 ---
 
-## 5. On-chip과 off-chip 로딩 결과 비교
+## 7. 채널 변화 전후 측정 결과
 
-16 dB 채널, DAC/ADC ENOB = 5.0, 31 부채널 조건에서 비교했습니다.
+### 7.1 채널 변화 전
 
-### Margin-adaptive — 결과 일치
+기준 상태(identity FIR + 물리 MDB)에서 적응 OFF와 적응 ON을 같은 약 2.80 Gb/s, 2.048 GS/s에서 측정했습니다. OFF는 설정한 비트·전력 할당을 유지하고, ON은 수신 파일럿 관측으로 할당을 갱신합니다. 전체 데이터율은 거의 같지만 부채널 할당은 서로 다릅니다.
 
-<table>
-<tr>
-<td width="50%"><img src="figures/onoff-bitloading.png" alt="Bit loading comparison"></td>
-<td width="50%"><img src="figures/onoff-ser.png" alt="Per-subchannel SER comparison"></td>
-</tr>
-<tr>
-<td>부채널별 할당 비트. 두 곡선이 겹칩니다.</td>
-<td>부채널별 SER. Total bit off = 117, on = 117.</td>
-</tr>
-</table>
+![MDB constellations and subchannel BER before the channel change](figures/thesis-ber-before-change.png)
 
-Margin-adaptive는 부채널 SNR의 순위만 쓰므로, on-chip 엔진이 수렴한 뒤 상태에서 off-chip과 비교하면 비트·전력 할당과 SER이 동일합니다.
+채널 변화 전 성상도(a: 적응 OFF, b: 적응 ON)와 부채널별 BER(c)입니다. ON 캡처에는 6 bit 부채널이 없어 64-QAM 패널이 없고, ×는 비할당 부채널, 축 바닥의 빈 삼각형은 오류 0 관측입니다.
 
-### Rate-adaptive — data rate / BER trade-off
+### 7.2 채널 변화의 정량화
 
-![Data rate vs mean BER](figures/onoff-rate-ber.png)
+![Measured MDB responses before and after the channel change](figures/thesis-channel-change-response.png)
 
-target SER을 sweep하며 달성 data rate를 비교했습니다. 평균 BER 기준으로 두 방식의 성능은 비슷합니다. Rate-adaptive는 절대 SNR을 쓰므로 off-chip은 QAM-4 파일럿만 보고 낙관적으로 과배정할 수 있고, 그 경우 일부 채널의 BER이 올라갑니다.
+측정한 MDB 종단간 응답입니다. (a) 채널 변화 전후, (b) 변화 후/전 응답 비와 프로그램한 FIR의 이상 응답 비교.
 
-ENOB = 5.0에서 BER 1e-4를 만족하는 data rate 상한은 **36 Gb/s** 입니다.
+| 변화 전 32 MHz 성분 기준 | 변화 전 | 변화 후 |
+|---|---:|---:|
+| 0.32 GHz 노치 (부채널 10) | 약 7.1 dB | 약 9.7 dB |
+| 0.64 GHz 노치 (부채널 20) | 약 8.5 dB | 약 11.9 dB |
+| Nyquist 부근 삽입 손실 (부채널 31, 992 MHz) | 약 7.5 dB | 약 7.5 dB (FIR로 거의 변하지 않음) |
 
----
+측정한 변화 후/전 응답 비와 이상적인 FIR 응답의 RMS 크기 차이는 31개 부채널에서 약 0.09 dB로, 측정된 채널 변화가 적용한 FIR 응답과 부합함을 뒷받침합니다.
 
-## 6. RTL 검증
+### 7.3 채널 변화 후 BER
 
-RX 계층에 BPL 엔진 블록을 추가했습니다.
+변화 전의 할당과 FDE 계수를 그대로 두자 많은 할당 부채널의 BER이 10⁻¹을 넘었고, 온칩 카운터로 PRBS-15 기준에 대해 잰 집계 BER은 1.4 × 10⁻¹이었습니다. 같은 변경 채널에서 할당과 등화 계수를 다시 적응시킨 뒤에는 모든 할당 부채널의 BER이 2 × 10⁻⁶ 미만이었습니다. 적응을 켠 별도의 집계 카운터 시험에서는 1.01 × 10¹⁰ 비트 중 1,823 비트 오류, 즉 BER 1.80 × 10⁻⁷을 기록했습니다. 고정 프로파일과 적응 프로파일의 유효 데이터율은 모두 약 2.80 Gb/s입니다.
 
-```
-RX DSP 본체
- ├ ADC 지연 보정 → ADC 보정
- ├ 상위 제어                   sign FIR + 동기
- ├ CP 제거 → FFT → FDE
- ├ FDE 계수 적응               cross-sign LMS
- ├ 성상 스캐너 · BER 카운터     측정기
- └ BPL 엔진                    on-chip 로딩 엔진 (신규)
-```
+**변경된 채널(1 GHz 부근 삽입 손실 7.5 dB, 0.64 GHz 노치 11.9 dB)에서 온칩 적응은 2.80 Gb/s에서 측정 BER을 1.4 × 10⁻¹에서 1.8 × 10⁻⁷로 낮췄습니다.**
 
-MATLAB에서 VHDL을 생성하고 ModelSim에서 FXP 골든과 계층별 bit-exact로 대조했습니다.
+| 채널 변화 후 | 기존 설정 유지 (적응 OFF) | 온칩 재적응 (적응 ON) |
+|---|---:|---:|
+| 할당 부채널 BER | 다수가 10⁻¹ 초과 | 모두 2 × 10⁻⁶ 미만 |
+| 집계 BER | 1.4 × 10⁻¹ | 1.80 × 10⁻⁷ (1,823 / 1.01 × 10¹⁰ 비트, 별도 시험) |
+| 유효 데이터율 | 약 2.80 Gb/s | 약 2.80 Gb/s |
 
-![TX constellation across BOOT and RUN](figures/rtl-tx-constellation.png)
+![MDB constellations and subchannel BER after the channel change](figures/thesis-ber-after-change.png)
 
-TRX 통합 검증. 위: BOOT 구간 QAM-4 파일럿. 가운데: RUN 구간 파일럿. 아래: RUN 구간 데이터 — 부채널별로 엔진이 결정한 차수(ch1·7·13·19·31은 b=5 32-QAM, ch25는 b=4 16-QAM)가 실제 송신 심볼에 반영되어 있습니다.
+채널 변화 후 성상도(a: 기존 설정 유지, b: 온칩 재적응)와 부채널별 BER(c)입니다. 성상은 QAM 차수별로 따로 취득했고, 패널마다 강도 스케일이 다릅니다.
 
-TX APPLY가 지시한 `b_n`과 RUN 심볼에서 역으로 추정한 `b_n`을 31개 부채널 전부 대조해 일치를 확인했습니다. 로딩 결정이 실제 송신에 반영되는 폐루프가 닫혔습니다.
+### 7.4 적응 할당 프로파일
 
----
+![Adapted loading before and after the channel change](figures/thesis-adapted-loading.png)
 
-## 7. RFSoC ZCU111 실시간 검증
+채널 변화 전(a)·후(b)의 적응 비트·전력 할당입니다. 위는 부채널별 비트 수, 아래는 송신 진폭 계수 코드 `c_k`(꺼진 부채널은 0)입니다.
 
-`main_fpga_TRX_SPI_*` 스크립트로 보드에서 엔진을 구동하고 SPI로 상태를 읽었습니다.
+변화 전후의 대표 적응 프로파일은 각각 약 2.80 Gb/s를 냅니다. 수신 품질이 낮은 부채널은 끌 수 있고, 남은 부채널에 QAM 차수와 송신 전력을 다시 나눕니다. 프로파일 캡처는 BER·성상도 측정과 따로 취득했습니다.
 
-![On-chip engine bit loading vs host off-chip LC](figures/rfsoc-engine-bitloading.png)
+### 7.5 채널 변화에 대한 자율 재적응
 
-**보드 실측.** on-chip 엔진이 적용한 비트 로딩(막대)과 호스트 off-chip LC(점선)의 비교입니다. Σb_n = **150** bit/symbol(평균 4.84) 대 off-chip 155로, 부채널별 분포는 다르지만 총 비트는 3 % 이내입니다. RFSoC 동작 속도 기준 3.07 Gb/s @1.47456 GS/s이며, ASIC 샘플레이트 32 GS/s로 환산하면 66.7 Gb/s입니다.
+파일럿 기반 FDE 추적을 켠 상태에서 FIR을 identity에서 반사 응답으로 바꿨습니다. 측정 내내 LOCKED 상태의 파일럿 감시는 켜 두고 연속 적응 모드는 꺼 두었습니다. BPL 엔진은 FIR 전환 전에 이미 LOCKED 상태였고, 늘어난 파일럿 오차에 반응해 호스트 relock 명령 없이 스스로 적응을 다시 시작했습니다.
 
-### Constellation scanner — QAM 차수별 실측
+![Aggregate pilot EVM response to the channel change](figures/thesis-evm-recovery.png)
 
-`main_fpga_RX_SPI_constellation_scanner_BPL_fast.m`로 FDE 출력을 읽어 부채널별 성상을 복원했습니다. 엔진이 배정한 차수 그대로 관측됩니다. 엔진이 유일하게 7 bit를 준 ch14가 128-QAM으로 나타납니다.
+집계 파일럿 EVM은 채널 변화 뒤 약 11.5%에서 29.3%로 올랐다가, 적응을 거쳐 약 11.7%로 회복됐습니다.
 
-<table>
-<tr>
-<td width="50%"><img src="figures/rfsoc-scanner-16qam-ch25.png" alt="16-QAM ch25"></td>
-<td width="50%"><img src="figures/rfsoc-scanner-32qam-ch12.png" alt="32-QAM ch12"></td>
-</tr>
-<tr>
-<td><b>16-QAM · ch25</b> — EVM −19.25 dB</td>
-<td><b>32-QAM · ch12</b> — EVM −23.29 dB</td>
-</tr>
-<tr>
-<td><img src="figures/rfsoc-scanner-64qam-ch13.png" alt="64-QAM ch13"></td>
-<td><img src="figures/rfsoc-scanner-128qam-ch14.png" alt="128-QAM ch14"></td>
-</tr>
-<tr>
-<td><b>64-QAM · ch13</b> — EVM −24.05 dB</td>
-<td><b>128-QAM · ch14</b> — EVM −25.67 dB</td>
-</tr>
-</table>
-
-차수가 높은 부채널일수록 EVM이 좋습니다. 엔진이 SNR이 좋은 부채널에 높은 차수를 배정한 결과이며, 로딩 결정이 실제 링크 품질과 일치한다는 확인입니다.
+이 EVM 측정은 FDE 추적을 켠 조건이므로, 변화 전 FDE 계수를 그대로 둔 7.3절의 BER 측정과는 별개의 측정입니다.
 
 ---
 
-## 8. 진행 상태
+## 8. 28 nm CMOS 구현
 
-| 단계 | 상태 |
-|---|---|
-| MATLAB 고정소수점 시뮬레이터 | 완료 |
-| RTL 설계 및 ModelSim bit-exact 검증 | 완료 |
-| RFSoC ZCU111 실시간 검증 | 완료 — 엔진 동작 및 16/32/64/128-QAM 성상 확인 |
-| DC synthesis · PnR | 진행 전 |
+### 8.1 구현 흐름과 타이밍
 
-해당 BPL 설계의 최종 layout은 아직 없습니다. 다른 IP의 28 nm PnR 결과와 구분합니다.
+제안한 DSP 구조의 디지털 구현 비용을 보려고 TX와 RX를 TSMC 28 nm HPC+ 표준 셀로 각각 독립 블록으로 구현했습니다. RTL 합성 뒤 배치, 클럭 트리 합성, 배선을 거쳤고 타이밍 분석과 ECO로 다듬었습니다. RFSoC 내장 DAC/ADC와 FPGA 전용 ILA는 면적·전력에서 뺐습니다.
+
+64-way 데이터패스의 목표 클럭은 750 MHz이고, 클럭당 64 샘플이면 샘플 처리량은 48 GS/s입니다. 이 값은 배치·배선된 디지털 데이터패스의 처리 능력이며, 같은 속도의 변환기와 물리 채널로 잰 링크 결과가 아닙니다. 실측은 2.048 GS/s RFSoC 동작입니다.
+
+**두 DSP 모두 TT 코너(0.9 V, 85°C, worst-RC)에서 750 MHz 타이밍을 만족해 setup·hold 위반이 없었고(RX는 ECO 후), 디지털 셀 면적은 TX 0.138 mm², RX 0.331 mm²입니다.** TX 분석 클럭 주기는 약 1.332 ns입니다.
+
+### 8.2 면적
+
+![Transmitter physical implementation](figures/thesis-tx-layout.png)
+
+TX DSP의 모듈별 배치 셀 맵(a)과 디지털 셀 면적 분포(b)입니다.
+
+![Receiver DSP physical implementation](figures/thesis-rx-layout.png)
+
+RX DSP의 배치 셀 맵(a)과 면적 분포(b)로, BPL 엔진과 파일럿 SS-LMS의 몫을 따로 표시했습니다.
+
+| | TX DSP | RX DSP |
+|---|---:|---:|
+| 블록 크기 | 449.98 × 449.90 µm | 713.4 × 713.4 µm |
+| 블록 면적(active area) | 약 0.202446 mm² | 약 0.508940 mm² |
+| 디지털 셀 면적 (physical-only 셀 제외) | 약 0.138185 mm² | 약 0.331272 mm² |
+
+TX 블록에는 비트 로더, 전력 로더, 실수 출력 IFFT, CP 삽입, 동기 시퀀스 삽입, 설정 경로가 들어 있습니다. RX 블록에는 ADC 보정, 부호 동기화기, CP 제거 FIFO, FFT, FDE, 파일럿 FDE 갱신, BPL 엔진, 성상도 스캐너, BER 카운터, 설정/판독 경로가 들어 있고, 적응 기능이 RX 면적에서 차지하는 몫을 보려고 BPL 엔진과 파일럿 FDE 갱신 영역을 따로 집계했습니다.
+
+| 블록 | 면적 | 디지털 셀 면적 대비 |
+|---|---:|---:|
+| TX IFFT | 약 0.049873 mm² | 36.1% |
+| TX 설정 메모리 | 약 0.032005 mm² | 23.2% |
+| TX 전력 로더 | 약 0.007531 mm² | 약 5.4% |
+| TX 비트 로더 | 약 0.006309 mm² | 약 4.6% |
+| RX BPL 엔진 | 약 0.063147 mm² | 약 19.1% |
+| RX 파일럿 FDE 갱신·계수 경로 (파일럿 SS-LMS) | 약 0.019699 mm² | 약 5.9% |
+
+TX의 배치 셀 면적(physical-only 셀 포함)은 약 0.192752 mm²로 블록 면적의 약 95.21%입니다. 이 비율에는 filler·tap·decap 셀이 들어 있어 일반적인 논리 utilization과 다르므로, 디지털 셀 면적을 주 지표로 썼습니다. RX의 physical-only 셀 면적 약 0.127324 mm²는 디지털 셀 면적과 따로 집계했습니다.
+
+### 8.3 추정 전력
+
+최종 레이아웃, 전류 모델, VCD 활동으로 RedHawk 해석을 했습니다. 조건은 TSMC 28 nm HPC+, TT, 0.9 V, 85°C, worst-RC(TT85/worst-RC)입니다. TX는 1,100 사이클 VCD 창(1.332 ns 주기에서 1.465 µs)을, RX는 BPL과 파일럿 SS-LMS를 모두 켠 온칩 테스트벤치의 LOCKED 상태 1,153 사이클(약 1.537 µs)을 썼습니다. 변환기, 아날로그 회로, RFSoC 보드 전력은 포함하지 않습니다.
+
+| | TX DSP | RX DSP |
+|---|---:|---:|
+| 추정 디지털 DSP 전력 | 약 220.184 mW | 약 333.866 mW |
+| 에너지 효율 (등가 약 65.7 Gb/s 기준 추정) | 약 3.4 pJ/b | 약 5.1 pJ/b |
+
+등가 데이터율 약 65.7 Gb/s는 48 GS/s(64-way, 750 MHz)에 RFSoC 실험과 같은 프레임 구조와 101 비트 할당을 적용한 값입니다. pJ/b는 공통 프레임 구조를 가정한 디지털 백엔드 지표이고 65.7 Gb/s 실리콘 링크에서 잰 효율이 아니므로, RFSoC에서 실측한 약 2.80 Gb/s와 구분해서 봐야 합니다.
+
+### 8.4 IR drop
+
+![TX and RX avgTW effective supply-drop maps](figures/thesis-ir-drop.png)
+
+TT85/worst-RC에서 TX(왼쪽)·RX(오른쪽)의 avgTW 유효 전원 강하 맵입니다. 두 맵은 같은 0–50 mV 색 범위를 쓰고, 50 mV를 넘는 값은 상한 색으로 표시됩니다.
+
+동적 IR drop은 셀 타이밍 창 안의 VDD droop과 VSS rise를 함께 반영한 유효 전압 강하로 평가했습니다. avgTW는 각 셀 타이밍 창의 평균 강하, minTW는 창 안의 최소 유효 전원 전압에 해당하는 강하입니다. worst avgTW는 칩 전체 평균이 아니라 셀 단위 평균 강하 중 최댓값입니다.
+
+| 0.9 V 기준 | worst avgTW | worst minTW |
+|---|---:|---:|
+| TX | 약 22.7 mV (약 2.5%) | 약 44.4 mV (약 4.9%) |
+| RX | 약 56.1 mV (약 6.2%) | 약 117.5 mV (약 13.1%) |
+
+RX의 두 최악 지점은 모두 상위 레벨 클럭 트리 인버터에서 관찰됐습니다.
 
 ---
 
-## 관련 페이지
+## 9. 기존 DMT 구현과의 비교
 
-- [RFSoC 하드웨어 검증 과정](../RFSoC/README.md)
-- [KETI DMT Transceiver](../KETI/README.md)
+기존 연구와 비교할 때는 실리콘 측정, RFSoC 측정, 디지털 백엔드 추정이 서로 다른 근거라는 점부터 구분해야 합니다. 아래 표는 논문의 Table IV.1입니다.
 
-## 추가 검증: 설정 버스와 실제 로딩의 연결
+| | 본 연구 | [12] | [6] | [16] |
+|---|---|---|---|---|
+| 실험 구성 | RFSoC (실시간 DAC/ADC + FPGA) | AWG + DSA + MATLAB | 5-nm TX ASIC + 샘플링 오실로스코프 + MATLAB RX | RFSoC (실시간 DAC/ADC + FPGA) |
+| 온칩 적응 | BPL + 파일럿 SS-LMS | 없음 | 없음 | DD SS-LMS |
+| 채널 손실 | 0.64 GHz 노치 11.9 dB, 1 GHz IL 7.5 dB | 5 GHz IL 16.3 dB | 14 GHz IL 9.9 dB | 1.024 GHz IL 16.3 dB |
+| 데이터율 (Gb/s) | 2.80 | 28.2 | 76.2 | 6.82 |
+| BER | 1.8 × 10⁻⁷ | 4.73 × 10⁻⁶ | 2.1 × 10⁻⁴ | 5.7 × 10⁻⁴ |
 
-| TX APPLY bus | RX APPLY bus |
-|---|---|
-| ![TX 기대값과 캡처값](figures/cfgbus-tx-expected-vs-captured.png) | ![RX 기대값과 캡처값](figures/cfgbus-rx-expected-vs-captured.png) |
+본 연구 열은 채널 변화 후 온칩 적응 결과이고, 데이터율은 데이터 심볼만 세며 IL에는 RFSoC 변환기가 포함됩니다. 기존 연구 열은 대표 동작점이고, 다른 보고점은 [16] 5.46 Gb/s에서 3.7 × 10⁻⁷(margin-adaptive 할당, PAPR 11.8 dB, PRBS-11), [6] 63.4 Gb/s에서 2.2 × 10⁻⁶(데이터율 sweep)입니다. AWG는 arbitrary waveform generator, DSA는 digital signal analyzer, DD는 decision-directed입니다.
 
-기대값과 캡처값 비교입니다. 설정 버스에 기록된 값과 실제 데이터패스 반영을 나누어 확인합니다.
+[16]의 RFSoC 연구는 2.048 GS/s DAC/ADC, 32-way 병렬, 128-point IFFT/FFT, 64 MHz 프로그래머블 로직으로, 측정한 채널 SNR을 바탕으로 칩 밖에서 Levin–Campello 알고리즘으로 비트·전력 할당을 최적화하고 decision-directed SS-LMS로 FDE를 칩 안에서 갱신했습니다. [12]는 AWG와 오프라인 처리로 반사 채널에서 최적 할당을 평가해, 할당 프로파일을 칩 밖에서 계산했습니다. 본 연구는 64-point 변환을 64-way, 32 MHz 데이터패스로 구현하고, 파일럿 오차 누적부터 할당 계산과 계수 적용까지를 RTL 안에 넣었습니다.
 
-| 로딩 엔진과 TX symbol | 31개 부채널 차이 |
-|---|---|
-| ![BPL과 TX 로딩 비교](figures/bpl-vs-tx-loading.png) | ![31채널 로딩 차이](figures/loading-diff-31ch.png) |
+**본 연구에서 보인 설계 특징은 파일럿 기반 수신 품질 관측을 할당과 FDE의 협조 제어에 연결해, 채널이 바뀐 뒤 호스트가 새 할당 프로파일을 계산해 보내지 않아도 설정을 칩 안에서 갱신한다는 점입니다.** 변환기 샘플링 속도가 같아도 FFT 크기, 병렬도, 채널, 할당 조건이 다르므로 데이터율이나 BER 하나로 순위를 매길 수는 없습니다. 기존 실리콘 구현의 전력에 변환기와 아날로그 회로가 포함돼 있다면, 본 연구의 DSP-only 추정치와 같은 범위로 에너지 효율을 비교할 수도 없습니다. 공정, 공급 전압, 클럭, 면적 산정 범위, 스위칭 활동도 함께 봐야 합니다.
 
-해당 실행에서 31개 부채널의 로딩 차이가 0입니다. 이 결과의 검증 범위는 해당 관측점·조건입니다.
+### 비교 문헌
+
+- [6] "A 76-Gb/s DSP-DAC-based discrete multitone wireline transmitter in 5-nm FinFET," *IEEE Journal of Solid-State Circuits*, vol. 61, no. 7, pp. 3142–3153, Jul. 2026.
+- [12] "A discrete multitone wireline transceiver using optimal loading over reflective channel for ADC-based high-speed serial links," *Proc. International SoC Design Conference (ISOCC)*, pp. 35–36, Aug. 2024.
+- [16] "A discrete multitone wireline transceiver datapath with on-chip sign-sign LMS adaptation and loading profile optimization on RFSoC," *IEEE Transactions on Circuits and Systems II: Express Briefs*, vol. 71, no. 12, pp. 4889–4893, Dec. 2024.
 
 ---
 
-[← 석사 연구](../README.md)
+## 10. 검증 범위와 한계
+
+- RFSoC 실험은 물리 링크를 그대로 둔 채 프로그램된 FIR 전환 한 번으로 재현 가능한 채널 변화를 준 조건에서, 제안한 감시·재적응 루프가 동작함을 보입니다.
+- 결과는 각 동작점의 파일럿 구조, 비트 예산, 지원 QAM 범위에 해당합니다.
+- RFSoC에서는 송·수신 DSP가 같은 칩 안에 있어 BPL 엔진이 송신 설정을 내부 경로로 직접 씁니다. 송·수신 칩이 물리적으로 분리된 링크에는 back-channel이 필요합니다.
+- 송신 진폭 중 부채널별 `c_k`는 칩에서 갱신하지만(비트 할당 `b_k`도 칩에서 갱신), DAC 구동 진폭을 정하는 공통 송신 설정은 호스트 초기값을 유지합니다.
+- 28 nm 결과는 P&R과 VCD 기반 전력·IR-drop 해석에서 얻은 디지털 DSP 추정치이며, 변환기·패키지·외부 채널을 제외합니다. 이 결과가 변환기, 패키지, 외부 채널을 포함한 실제 칩 링크의 측정을 대신하지는 않습니다.
+
+다음 단계는 P&R을 마친 TX/RX DSP를 실리콘 칩으로 제작하는 것입니다. 칩에서는 동작점의 전력과 에너지 효율, 의도한 PVT 범위의 타이밍, 변환기·패키지·외부 채널이 신호 경로에 들어간 상태의 적응 루프 동작을 측정할 수 있습니다. 제작 전에는 최종 타이밍·물리 검증 보고서를 원래 signoff 보고서와 대조하고, IR-drop 맵에서 강하가 가장 큰 곳의 전원망과 클럭 트리를 검토해야 합니다.
+
+---
+
+## 정리
+
+- 수신 파일럿만으로 비트 할당, 송신 전력 할당 계수, 수신 데이터 이득(BPL 엔진)과 FDE 계수(파일럿 SS-LMS 엔진)를 모두 칩 안에서 갱신하는 실시간 DMT 송수신기를 RTL로 설계했습니다. 두 엔진은 같은 파일럿 창을 공유하고, 측정에 쓴 설정과 갱신 중인 설정을 분리해 둡니다.
+- RFSoC(2.048 GS/s, 64-point FFT, 최대 31 부채널)에서 MDB 채널을 FIR로 한 번 바꾸자 LOCKED 상태의 파일럿 오차 감시가 호스트 명령 없이 적응을 다시 시작해, 집계 파일럿 EVM이 29.3%에서 약 11.7%로 회복됐습니다. 별도 BER 측정에서 약 2.80 Gb/s 링크의 BER은 기존 설정 유지 시 약 1.4 × 10⁻¹, 재적응 후 약 1.8 × 10⁻⁷이었습니다.
+- 같은 TX/RX DSP를 28 nm CMOS로 P&R해 TT 코너 750 MHz 타이밍, 디지털 셀 면적 0.138 / 0.331 mm², 추정 전력 약 220.2 / 333.9 mW를 확인했습니다. RFSoC 실측 링크 성능과 디지털 백엔드 추정치는 구분해서 제시했습니다.
+
+**칩 밖에서 계산하던 할당을 칩 안의 폐루프로 옮겨, 제어된 채널 변화(FIR 전환 1회) 뒤 할당 프로파일과 등화기를 호스트 연산 없이 함께 복원했습니다.**
+
+---
+
+[← 석사 과정](../README.md)

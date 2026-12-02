@@ -11,7 +11,7 @@
 | 프로젝트 | 분야 | 대표 결과 |
 |---|---|---|
 | [KETI DMT Transceiver](MS/KETI/README.md) | 14 nm FinFET · 설계 → tape-out → 실측 | loopback **51 Gb/s** · 551 mW |
-| [On-chip Adaptive Bit/Power Loading](MS/Adaptive-BPL/README.md) | 졸업연구 · 시뮬레이터 → RTL → FPGA | FXP BER **2.16 × 10⁻⁵** |
+| [On-chip Adaptive Bit/Power Loading and Equalization](MS/Adaptive-BPL/README.md) | 석사학위논문 · RTL → RFSoC → 28 nm P&R | 온칩 재적응 BER **1.4 × 10⁻¹ → 1.8 × 10⁻⁷** · 2.80 Gb/s |
 | [광대역 칩간 인터페이스](MS/Samsung-NRF/README.md) | 삼성미래기술 · NRF · TSMC 28 nm | 디코더 ON/OFF **BER 300배** |
 | [RFSoC 하드웨어 검증](MS/RFSoC/README.md) | ZCU111 · 단계별 검증 방법론 | 최대 **128-QAM** 성상 확인 |
 | [28 nm Back-end Flow 실습](MS/PnR-28nm/README.md) | DC → PnR → sign-off 전 과정 | LVS clean · **WNS/TNS 0** |
@@ -21,11 +21,11 @@
 <table>
 <tr>
 <td width="50%"><img src="MS/KETI/figures/layout-die.png" alt="KETI chip"></td>
-<td width="50%"><img src="MS/Adaptive-BPL/figures/sys-feedback.png" alt="BPL loop"></td>
+<td width="50%"><img src="MS/Adaptive-BPL/figures/thesis-architecture.png" alt="On-chip adaptation loop"></td>
 </tr>
 <tr>
 <td>14 nm FinFET DMT TRX — chip layout과 die</td>
-<td>On-chip Adaptive BPL — 다이 내부에서 닫히는 피드백 루프</td>
+<td>On-chip Adaptive BPL·FDE — 64-way DMT 데이터패스와 온칩 적응 루프</td>
 </tr>
 </table>
 
@@ -65,6 +65,7 @@
 |---|---|---|
 | *Approximation of Cross Correlation for Energy-Efficient Synchronization of DMT Wireline Transceivers* | 2025 IEEE ICCE-Asia | 발표 완료 |
 | *A 51 Gb/s DAC/ADC-Based DMT Wireline Transceiver Datapath in 14 nm FinFET* | IEEE ISSCC 2027 투고 | 심사 중 |
+| *A Discrete Multitone Wireline Transceiver With On-Chip Adaptive Bit and Power Loading and Equalization* | DGIST 석사학위논문 (2027) | 심사 통과 (2026-11) |
 | *Practical 2D FSM for Stochastic Computing with Improved Hardware Efficiency and Accuracy* | IEEE TENCON | 게재 · 포스터 발표 |
 | *Mitigating Data Hazards in LEGv8 ARM Processor Using GASU* | 2024 반도체공학회 하계학술대회 | 발표 완료 |
 
@@ -109,6 +110,7 @@
 | | Synopsys PrimeTime | Pre-STA · Post-STA · PT-ECO |
 | | Synopsys IC Compiler | PnR — floorplan · powerplan · CTS · route · chip finish (3L4W 인터페이스, 28 nm PnR 실습) |
 | | Synopsys IC Compiler II | PnR — Reference Methodology 흐름, 공정 이식 (Back-end 흐름 이식) |
+| | Ansys RedHawk | VCD 기반 전력·IR-drop 해석 (On-chip Adaptive BPL·FDE, TSMC 28 nm HPC+) |
 | | Synopsys StarRC | 기생 성분 추출 (SPEF) |
 | **커스텀 회로** | Cadence Virtuoso | LC VCO · BGR · CP-PLL (28 nm), Ring VCO (90 nm), Ring OSC (TSMC 28 nm) |
 | | Spectre ADE | transient · AC · S-parameter · PSS · pnoise · parametric sweep |
@@ -125,7 +127,8 @@
 |---|---|
 | **RFSoC ZCU111 / ZCU208** | DMT TRX 실시간 검증, 2보드 칩간 통신 |
 | RFMC500 / VFE-100 front-end card | 4-lane differential 구성 |
-| ISI · notch channel board | 채널 조건별 측정 |
+| XM500 interface board | 학위논문 RFSoC 측정 — DAC/ADC와 외부 MDB 채널 연결 |
+| ISI · notch · MDB(multidrop) channel board | 채널 조건별 측정 |
 | **Keysight M8196A AWG** | 14 nm DMT TRX 실칩 외부 클럭 |
 | **샘플링 오실로스코프** | 14 nm 칩 실측 |
 | **Real-time 오실로스코프** | 14 nm 칩 실측 |
@@ -138,7 +141,7 @@
 | 공정 | 프로젝트 |
 |---|---|
 | **삼성 14 nm FinFET** | KETI DMT Transceiver — tape-out 완료 |
-| **TSMC 28 nm** | On-chip Adaptive BPL (tape-out 예정), 3L4W 인터페이스 (tape-out 예정), Ring Oscillator full-custom, PnR 실습, Mixed-Signal |
+| **TSMC 28 nm** | On-chip Adaptive BPL·FDE (P&R 완료), 3L4W 인터페이스 (tape-out 예정), Ring Oscillator full-custom, PnR 실습, Mixed-Signal |
 | **Samsung 28 nm** | Back-end 흐름 이식 (진행 중) |
 | CMOS 90 nm | Ring VCO, 1-bit Full Adder |
 | Nangate 45 nm Open Cell | 2D FSM, LEGv8 ARM CPU 합성 |

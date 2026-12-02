@@ -4,8 +4,9 @@
 |---|---|---|---|---|---|
 | 1 | *Approximation of Cross Correlation for Energy-Efficient Synchronization of Discrete Multitone Wireline Transceivers* | 2025 IEEE ICCE-Asia | 7인 중 5저자 | 발표 완료 | IEEE Xplore |
 | 2 | *A 51 Gb/s DAC/ADC-Based Discrete Multitone Wireline Transceiver Datapath in 14 nm FinFET* | **IEEE ISSCC 2027 투고** | 15인 중 6저자 | 심사 중 | 비공개 |
-| 3 | *Practical 2D FSM for Stochastic Computing with Improved Hardware Efficiency and Accuracy* | IEEE TENCON | 3인 중 2저자 | 게재 · 포스터 발표 | IEEE Xplore |
-| 4 | *Mitigating Data Hazards in LEGv8 ARM Processor Using Geometric Approximation Speed Unit* | 2024 반도체공학회 하계학술대회 | 2인 중 2저자 | 발표 완료 (포스터) | [📄](../BS/LEGv8-CPU/paper/2024_반도체공학회_하계학술대회_포스터.pdf) |
+| 3 | *A Discrete Multitone Wireline Transceiver With On-Chip Adaptive Bit and Power Loading and Equalization* | DGIST 석사학위논문 (2027) | 단독 저자 | 심사 통과 (2026-11) | 공개 예정 |
+| 4 | *Practical 2D FSM for Stochastic Computing with Improved Hardware Efficiency and Accuracy* | IEEE TENCON | 3인 중 2저자 | 게재 · 포스터 발표 | IEEE Xplore |
+| 5 | *Mitigating Data Hazards in LEGv8 ARM Processor Using Geometric Approximation Speed Unit* | 2024 반도체공학회 하계학술대회 | 2인 중 2저자 | 발표 완료 (포스터) | [📄](../BS/LEGv8-CPU/paper/2024_반도체공학회_하계학술대회_포스터.pdf) |
 
 > 2번 원고는 심사 중이므로 채택된 성과로 기재하지 않습니다.
 
@@ -151,7 +152,28 @@ RX·TX DSP 모두 FFT / IFFT 코어가 면적의 대부분을 차지합니다.
 
 ---
 
-## 3. 학부 논문
+## 3. 온칩 적응형 비트·전력 할당 및 등화를 적용한 DMT 유선 송수신기 — DGIST 석사학위논문 (2027)
+
+***A Discrete Multitone Wireline Transceiver With On-Chip Adaptive Bit and Power Loading and Equalization***
+
+DGIST 석사학위논문 (2027) · 심사 통과 (2026-11)
+
+> 원문은 학교 공개 뒤 링크 예정입니다.
+
+### 요약
+
+- 비트·전력 할당(BPL)과 주파수 영역 등화(FDE)를 칩 안에서 갱신해, 주파수 선택적 유선 채널의 변화에 대응하는 실시간 DMT 유선 송수신기입니다.
+- EVM 모니터가 수신 파일럿의 부채널별 오차 에너지를 재고, 같은 파일럿 창에서 BPL 엔진이 비트 할당·송신 전력 할당 계수·수신 데이터 이득을, 파일럿 기반 SS-LMS 엔진이 FDE 계수를 갱신합니다.
+- 논문에서 비교한 기존 DMT 유선 구현은 할당 프로파일을 칩 밖에서 계산하거나 칩 안에서는 등화기만 적응시켰지만, 이 송수신기는 채널이 바뀐 뒤 할당 프로파일과 등화기를 호스트 연산 없이 모두 복원합니다.
+- RFSoC 프로토타입(2.048 GS/s, 64-point FFT, 최대 31 부채널)에서 다중 분기 버스(MDB) 채널에 송신 경로의 프로그램 가능 FIR로 반사를 더해 채널 변화를 재현했습니다. TX·RX DSP를 같은 RFSoC에 구현해 수신측 BPL 엔진이 송신 설정을 내부 경로로 직접 갱신하며, 송·수신 칩이 분리된 링크에는 back-channel이 필요합니다.
+- **변경된 채널(1 GHz 부근 삽입 손실 7.5 dB, 0.64 GHz 노치 11.9 dB)에서 온칩 적응은 2.80 Gb/s에서 측정 BER을 1.4 × 10⁻¹에서 1.8 × 10⁻⁷로 낮췄습니다.**
+- 같은 TX/RX DSP를 28 nm CMOS로 P&R해 두 DSP 모두 TT 코너(0.9 V, 85°C, worst-RC)에서 750 MHz 타이밍을 만족했습니다. physical-only 셀을 제외한 디지털 셀 면적은 TX 0.138 mm², RX 0.331 mm², 같은 조건의 추정 디지털 DSP 전력은 TX 약 220.2 mW, RX 약 333.9 mW입니다.
+
+설계·검증·측정 내용은 [On-chip Adaptive Bit/Power Loading and Equalization 페이지](../MS/Adaptive-BPL/README.md)에 정리되어 있습니다.
+
+---
+
+## 4. 학부 논문
 
 학부 과정에서 참여한 논문 2편은 각 프로젝트 페이지에 내용이 정리되어 있습니다.
 

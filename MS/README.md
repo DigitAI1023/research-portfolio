@@ -5,7 +5,7 @@ DGIST CASSP Lab. 고속 유선 통신 DSP의 알고리즘 설계부터 RTL 구�
 | 프로젝트 | 분야 | 대표 결과 |
 |---|---|---|
 | [KETI DMT Transceiver](KETI/README.md) | 14 nm FinFET · 설계 → tape-out → 실측 | loopback **51 Gb/s** · 551 mW |
-| [On-chip Adaptive Bit/Power Loading](Adaptive-BPL/README.md) | 졸업연구 · 시뮬레이터 → RTL → FPGA | FXP BER **2.16 × 10⁻⁵** |
+| [On-chip Adaptive Bit/Power Loading and Equalization](Adaptive-BPL/README.md) | 석사학위논문 · RTL → RFSoC → 28 nm P&R | 온칩 재적응 BER **1.4 × 10⁻¹ → 1.8 × 10⁻⁷** · 2.80 Gb/s |
 | [광대역 칩간 인터페이스](Samsung-NRF/README.md) | 삼성미래기술 · NRF · TSMC 28 nm | 디코더 ON/OFF **BER 300배** |
 | [RFSoC 하드웨어 검증](RFSoC/README.md) | ZCU111 · 단계별 검증 방법론 | 최대 **128-QAM** 성상 확인 |
 | [28 nm Back-end Flow 실습](PnR-28nm/README.md) | DC → PnR → sign-off 전 과정 | LVS clean · **WNS/TNS 0** |
@@ -20,7 +20,7 @@ DGIST CASSP Lab. 고속 유선 통신 DSP의 알고리즘 설계부터 RTL 구�
 
 **Back-end** — KETI 칩의 PnR은 외주였습니다. 업체와 제대로 협의하려면 흐름을 알아야 해서, 32-tap FFT를 예제로 **DC 합성부터 PnR·sign-off까지 TSMC 28 nm에서 직접 돌려봤습니다.**
 
-**칩 안으로** — 졸업연구에서는 이 로딩 연산을 칩 내부 폐루프로 옮겼습니다. RX가 파일럿으로 부채널 오차를 측정하고, 같은 다이의 엔진이 나눗셈·로그 없이 정수 연산만으로 비트와 전력을 결정해 TX에 직접 씁니다.
+**칩 안으로** — 석사학위논문에서는 비트·전력 할당과 등화를 모두 칩 안에서 갱신하는 실시간 DMT 송수신기를 설계했습니다. EVM 모니터가 수신 파일럿의 부채널별 오차 에너지를 재고, 같은 파일럿 창에서 BPL 엔진이 비트 할당·송신 전력 할당 계수·수신 데이터 이득을, 파일럿 SS-LMS 엔진이 FDE 계수를 갱신해 **채널이 바뀐 뒤 할당 프로파일과 등화기를 호스트 연산 없이 복원합니다.** ZCU111 RFSoC에서 실시간으로 검증했고(변경된 채널, 2.80 Gb/s에서 BER 1.4 × 10⁻¹ → 1.8 × 10⁻⁷), 같은 TX/RX DSP를 28 nm CMOS로 P&R했습니다. RFSoC에서는 TX·RX DSP가 한 칩에 있어 수신측 BPL 엔진이 송신 설정을 내부 경로로 직접 쓰며, 송·수신 칩이 분리된 링크에는 이 설정을 전할 back-channel이 필요합니다.
 
 **레인 확장** — 삼성미래기술·NRF 과제에서는 같은 DMT 데이터패스를 다중 레인으로 확장했습니다. 3개 lane을 4개 wire로 보내면서 레인 간 상관 잡음을 디지털 영역에서 상쇄합니다.
 
@@ -38,6 +38,7 @@ DGIST CASSP Lab. 고속 유선 통신 DSP의 알고리즘 설계부터 RTL 구�
 |---|---|---|
 | *Approximation of Cross Correlation for Energy-Efficient Synchronization of Discrete Multitone Wireline Transceivers* | 2025 IEEE ICCE-Asia | 발표 완료 |
 | *A 51 Gb/s DAC/ADC-Based Discrete Multitone Wireline Transceiver Datapath in 14 nm FinFET* | IEEE ISSCC 2027 투고 | 심사 중 |
+| *A Discrete Multitone Wireline Transceiver With On-Chip Adaptive Bit and Power Loading and Equalization* | DGIST 석사학위논문 (2027) | 심사 통과 (2026-11) |
 
 **→ [논문 · 발표 전체 보기](../publications/README.md)**
 

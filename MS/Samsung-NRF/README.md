@@ -226,7 +226,7 @@ DSP datapath 로직이 하드웨어에서 안정적으로 동작함을 확인했
 
 ## 관련 페이지
 
-- [On-chip Adaptive Bit/Power Loading](../Adaptive-BPL/README.md) — 이 과제의 bit/power loading을 칩 내부 폐루프로 옮긴 졸업연구
+- [On-chip Adaptive Bit/Power Loading and Equalization](../Adaptive-BPL/README.md) — 비트·전력 할당과 등화를 칩 안에서 갱신하는 DMT 송수신기 (석사학위논문)
 - [RFSoC 하드웨어 검증](../RFSoC/README.md)
 
 ## 개발 과정: 32-tap 확장 시 RTL 디버깅

@@ -1,6 +1,6 @@
 # Gayoung Kang — Circuit and System Design
 
-고속 유선 통신 DSP의 알고리즘 설계부터 RTL 구현, FPGA 실시간 검증, 실칩 측정까지. 그리고 아날로그 회로 설계와 full-custom layout.
+고속 유선 통신 DSP의 알고리즘 설계부터 RTL 구현, FPGA 실시간 검증, 실칩 측정까지. 그리고 디지털 back-end, 아날로그 회로 설계와 full-custom layout.
 
 > 공동 연구 과제는 개인 기여 범위를 각 페이지에 구분해 표기했습니다.
 
@@ -15,6 +15,7 @@
 | [광대역 칩간 인터페이스](MS/Samsung-NRF/README.md) | 삼성미래기술 · NRF · TSMC 28 nm | 디코더 ON/OFF **BER 300배** |
 | [RFSoC 하드웨어 검증](MS/RFSoC/README.md) | ZCU111 · 단계별 검증 방법론 | 최대 **128-QAM** 성상 확인 |
 | [28 nm Back-end Flow 실습](MS/PnR-28nm/README.md) | DC → PnR → sign-off 전 과정 | LVS clean · **WNS/TNS 0** |
+| [Back-end 흐름 이식 — TSMC 28 nm → Samsung 28 nm](MS/SS28-Backend-Porting/README.md) | 디지털 DSP 블록 · ICC2 RM | 1차 PnR 완주 · LVS **CORRECT** |
 | [Mixed-Signal 회로 설계](MS/Mixed-Signal/README.md) | 수업 프로젝트 · 28 nm | LC VCO FoM **186.68 dBc/Hz** |
 
 <table>
@@ -71,6 +72,20 @@
 
 ---
 
+## 📘 [디지털 백엔드 튜토리얼](tutorials/README.md)
+
+| 튜토리얼 | 내용 |
+|---|---|
+| [디지털 백엔드 흐름 한눈에 보기 (RTL → GDS)](tutorials/01-backend-flow-overview.md) | 단계마다 하는 일 · 넘기는 파일 · 확인할 것 |
+| [다른 공정으로 백엔드 흐름 옮기기 — 체크리스트](tutorials/02-porting-a-backend-flow.md) | 공정을 바꿀 때 확인할 항목과 이유 |
+| [ICC2 Reference Methodology — 단계 실행과 성공 판정](tutorials/03-icc2-rm-run-and-check.md) | 한 단계씩 실행하고 로그로 성공을 판정하기 |
+| [타이밍 결과 읽기 — setup · hold · 코너 · CCD · SI](tutorials/04-reading-timing-results.md) | 같은 기준으로 비교하고, 숫자가 움직이는 이유 찾기 |
+| [사인오프 준비 — 추출 · STA · DRC/LVS · 게이트 시뮬레이션 · IR/EM](tutorials/05-signoff-prep.md) | PnR이 끝난 블록을 사인오프 툴로 다시 재기 |
+
+<br>
+
+---
+
 ## 사용 도구 · 언어
 
 ### 언어
@@ -93,6 +108,7 @@
 | | Synopsys Formality | RTL ↔ netlist 등가 검증 |
 | | Synopsys PrimeTime | Pre-STA · Post-STA · PT-ECO |
 | | Synopsys IC Compiler | PnR — floorplan · powerplan · CTS · route · chip finish (3L4W 인터페이스, 28 nm PnR 실습) |
+| | Synopsys IC Compiler II | PnR — Reference Methodology 흐름, 공정 이식 (Back-end 흐름 이식) |
 | | Synopsys StarRC | 기생 성분 추출 (SPEF) |
 | **커스텀 회로** | Cadence Virtuoso | LC VCO · BGR · CP-PLL (28 nm), Ring VCO (90 nm), Ring OSC (TSMC 28 nm) |
 | | Spectre ADE | transient · AC · S-parameter · PSS · pnoise · parametric sweep |
@@ -123,6 +139,7 @@
 |---|---|
 | **삼성 14 nm FinFET** | KETI DMT Transceiver — tape-out 완료 |
 | **TSMC 28 nm** | On-chip Adaptive BPL (tape-out 예정), 3L4W 인터페이스 (tape-out 예정), Ring Oscillator full-custom, PnR 실습, Mixed-Signal |
+| **Samsung 28 nm** | Back-end 흐름 이식 (진행 중) |
 | CMOS 90 nm | Ring VCO, 1-bit Full Adder |
 | Nangate 45 nm Open Cell | 2D FSM, LEGv8 ARM CPU 합성 |
 
@@ -136,5 +153,6 @@
 | **RTL 설계** | MATLAB→HDL 자동 생성, bit-exact 검증, 논리 합성 |
 | **FPGA 검증** | 실시간 constellation·BER 측정, SPI 제어, 2보드 클럭 동기화 |
 | **실칩 측정** | 14 nm FinFET TRX, PCB 설계, 고속 측정 장비 |
+| **디지털 Back-end** | 합성 · PnR (ICC / ICC2 RM) · 기생 추출 · STA · DRC/LVS, 공정 이식 |
 | **아날로그 회로** | Ring VCO, LC VCO, BGR, CP-PLL, 증폭기 |
 | **Layout** | CMOS 90 nm · TSMC 28 nm full-custom, DRC/LVS, PEX |

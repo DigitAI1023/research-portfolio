@@ -1,6 +1,6 @@
 # On-chip Adaptive Bit/Power Loading
 
-DMT 유선 송수신기의 bit/power loading을 호스트 PC에서 칩 안으로 옮긴 석사 졸업연구입니다. RX가 파일럿으로 부채널 오차를 측정하고, 같은 다이의 로딩 엔진이 비트와 전력을 계산해 TX CONFMEM에 직접 씁니다. SPI 왕복과 PC 연산이 링크업 경로에서 빠집니다.
+DMT 유선 송수신기의 bit/power loading을 호스트 PC에서 칩 안으로 옮긴 석사 졸업연구입니다. RX가 파일럿으로 부채널 오차를 측정하고, 같은 다이의 로딩 엔진이 비트와 전력을 계산해 TX 설정 메모리에 직접 씁니다. SPI 왕복과 PC 연산이 링크업 경로에서 빠집니다.
 
 MATLAB 고정소수점 시뮬레이터 → RTL → RFSoC ZCU111 실시간 검증까지 수행했습니다. Back-end(DC synthesis·PnR)는 진행 전이며, **TSMC 28 nm 공정으로 tape-out 예정**입니다.
 
@@ -16,7 +16,7 @@ RX의 FDE 출력에서 부채널별 오차에너지를 측정하고, 로딩 엔�
 
 ![BPL engine block diagram](figures/engine-block.png)
 
-엔진은 측정(`bpl_snr_meas`) → 로딩 계산(`bpl_lc`/`bpl_coeff`) → 적용·상태 판단(`bpl_ctrl`/`bpl_adapt`)으로 구성됩니다.
+엔진은 측정(SNR 측정 블록) → 로딩 계산(비트 배정 · 전력 계수 블록) → 적용·상태 판단(적용 제어 · 적응 상태 블록)으로 구성됩니다.
 
 ### off-chip 대비
 
@@ -24,7 +24,7 @@ RX의 FDE 출력에서 부채널별 오차에너지를 측정하고, 로딩 엔�
 |---|---|---|
 | 측정 | QAM-4 pilot, 링크업 시 1회 | QAM-4 pilot, frame마다 연속 |
 | 계산 | 호스트 PC (float) | 칩 내부 정수 연산 (shift / compare / isqrt 1개) |
-| 로딩 전달 | SPI writeback | on-die: RX engine → TX CONFMEM |
+| 로딩 전달 | SPI writeback | on-die: RX engine → TX 설정 메모리 |
 | 재측정 | 없음 (1회성) | 주기적 자동 |
 | 호스트 의존 | 필요 | 불필요 |
 
@@ -36,7 +36,7 @@ RX의 FDE 출력에서 부채널별 오차에너지를 측정하고, 로딩 엔�
 
 나눗셈·로그·LUT 없이 shift와 비교만으로 구현했습니다.
 
-**측정** — `E_acc[48b] = Σ|fdeX − ref|²`
+**측정** — `E_acc[48b] = Σ|X_FDE − ref|²`
 프레임당 pilot 8 symbol을 누적하고 누산기를 프레임 경계에서 초기화하지 않습니다. 112 frame(896 symbol)을 모아 `win_full`에서 한 번만 결정합니다. 8 symbol만으로 결정하면 σ = 1.32 dB로 dead-band 문턱(0.51 dB)보다 커져 측정잡음을 추종합니다.
 
 **Dead-band** — 비교기 2개 + SPI 상수로 비대칭 문턱을 둡니다.
@@ -54,7 +54,7 @@ RX의 FDE 출력에서 부채널별 오차에너지를 측정하고, 로딩 엔�
 
 **Lock 판정** — `stable = (b_n 무변경) AND (upd ≤ N_upd_tol)`. stable이 연속 `K_LOCK(=4)`회면 FSM이 ADAPT → LOCKED로 갑니다. 수렴 실패 대비로 watchdog을 둡니다.
 
-**APPLY** — CONFMEM 110 word (TX 48: QAM_sel I/Q ×16, coeff ×31, shift_mux ×1 / RX 62: qam_mode ×31, en_channel ×31)
+**APPLY** — 설정 메모리 110 word (TX 48: QAM_sel I/Q ×16, coeff ×31, shift_mux ×1 / RX 62: qam_mode ×31, en_channel ×31)
 
 ### RTL 신호 폭
 
@@ -185,16 +185,16 @@ ENOB = 5.0에서 BER 1e-4를 만족하는 data rate 상한은 **36 Gb/s** 입니
 
 ## 6. RTL 검증
 
-RX 계층에 `bpl_engine_lane`을 추가했습니다.
+RX 계층에 BPL 엔진 블록을 추가했습니다.
 
 ```
-genHDL_RX_DMT_BPL_V1                      RX DSP 본체
- ├ adc_delay_calibration → adc_calibration
- ├ top_ctrl                                sign FIR + 동기
- ├ fifo_cp_removal → psfft → fdeX
- ├ cross_sign_lms                          FDE 계수 적응
- ├ constellation_scanner / ber_counter     측정기
- └ bpl_engine_lane                         on-chip BPL 엔진 (신규)
+RX DSP 본체
+ ├ ADC 지연 보정 → ADC 보정
+ ├ 상위 제어                   sign FIR + 동기
+ ├ CP 제거 → FFT → FDE
+ ├ FDE 계수 적응               cross-sign LMS
+ ├ 성상 스캐너 · BER 카운터     측정기
+ └ BPL 엔진                    on-chip 로딩 엔진 (신규)
 ```
 
 MATLAB에서 VHDL을 생성하고 ModelSim에서 FXP 골든과 계층별 bit-exact로 대조했습니다.

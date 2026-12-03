@@ -93,7 +93,7 @@ DAC/ADC를 초기화·캘리브레이션한 뒤, 시험 채널마다 다음 순�
 
 Notch 채널과 MDB_2G는 같은 보드입니다. 이 보드를 16 GS/s로 측정한 결과가 Notch 채널 행이고, 추가 측정에서는 RX 입력에 3 dB attenuator를 넣고 12 GS/s로 다시 측정했습니다.
 
-![Point-to-point constellation and notch channel](figures/loopback-and-channel.png)
+![Point-to-point constellation and notch channel](figures/p2p-and-notch-channel.png)
 
 그림 위쪽의 두 constellation은 point-to-point 기준 링크(20 GS/s)의 64-QAM·32-QAM 캡처로, 뒤의 'Multidrop bus 추가 측정' 절에 실린 SNR·constellation 그림의 (d)·(g)와 같습니다. 두 constellation에 적힌 BER은 측정한 EVM으로 추정한 값입니다. 그림 아래쪽은 notch 채널 보드(MDB_2G) 사진과 채널 응답으로, 대역 내 1.8 GHz와 5.5 GHz에 notch가 있고 Nyquist 표시(8 GHz)는 16 GS/s 측정 기준입니다.
 
@@ -130,7 +130,7 @@ MDB_2G와 MDB_4G의 채널 응답입니다. 두 보드 모두 12 GS/s에서 RX �
 
 ![Power](figures/power.png)
 
-Point-to-point 기준 링크(그림 각주에는 loopback으로 표기)에서 51 Gb/s로 동작할 때 TRX 전력은 551 mW(10.8 pJ/b)입니다. RX DSP(181 mW)와 TX DSP(173 mW)가 전체의 64%를 차지하고, DAC는 99 mW, ADC는 77 mW, TX 클럭 분배는 22 mW를 소비합니다. Active area는 0.411 mm²이고 그중 71.8%가 TX/RX DSP입니다. FFT는 RX DSP 로직 면적의 39%, IFFT는 TX DSP 로직 면적의 53%입니다.
+Point-to-point 기준 링크에서 51 Gb/s로 동작할 때 TRX 전력은 551 mW(10.8 pJ/b)입니다. RX DSP(181 mW)와 TX DSP(173 mW)가 전체의 64%를 차지하고, DAC는 99 mW, ADC는 77 mW, TX 클럭 분배는 22 mW를 소비합니다. Active area는 0.411 mm²이고 그중 71.8%가 TX/RX DSP입니다. FFT는 RX DSP 로직 면적의 39%, IFFT는 TX DSP 로직 면적의 53%입니다.
 
 
 [RFSoC 단계별 검증](../RFSoC/README.md) · [← 석사 연구](../README.md)

@@ -181,7 +181,7 @@ MATLAB에서 VHDL을 자동 생성하는 프레임워크를 만들어 per-tap �
 
 ![RFSoC measurement results](figures/result-rfsoc-ber.png)
 
-ZCU111 2보드에서 단일 레인 DMT TX/RX DSP를 loopback 채널로 실시간 구동한 결과입니다.
+ZCU111 2보드에서 단일 레인 DMT TX/RX DSP를 point-to-point 링크로 실시간 구동한 결과입니다.
 
 | 항목 | 값 |
 |---|---|

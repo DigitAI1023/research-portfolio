@@ -128,7 +128,7 @@ RX의 sign-sign synchronizer는 [위 ICCE-Asia 연구](#1-dmt-동기화를-위�
 
 | 조건 | 샘플레이트 | Data rate | Aggregate BER | 평균 SNR |
 |---|---|---|---|---|
-| Loopback | 20 GS/s | **51 Gb/s** | 5.2 × 10⁻³ | 18.2 dB (5.5 bits/Hz) |
+| Point-to-point | 20 GS/s | **51 Gb/s** | 5.2 × 10⁻³ | 18.2 dB (5.5 bits/Hz) |
 | Notch 채널 | 16 GS/s | **27 Gb/s** | 3.9 × 10⁻³ | 14.6 dB |
 
 Notch 채널은 1.8 GHz와 5.5 GHz에 깊은 감쇠가 있는 multi-drop 보드를 씁니다. **SNR이 10 dB 아래인 부채널에는 비트를 배정하지 않습니다.**

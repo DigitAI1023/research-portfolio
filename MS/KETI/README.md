@@ -76,24 +76,61 @@ TX/RX PCB 보드의 top copper, bottom copper, 상면 부품 표기 도면입니
 
 칩은 PCB에 wire-bonding해 특성을 측정했습니다. TX/RX DSP는 0.9 V, DAC/ADC는 0.8 V로 동작하며, RX 입력은 AC 결합에 common mode 250 mV입니다.
 
+칩 두 개를 각각 TX 보드와 RX 보드에 올리고, 두 보드 사이에 시험 채널을 연결해 end-to-end data rate와 BER을 측정했습니다. 변환기 클럭은 외부 AWG에서 공급했습니다.
+
+![Pilot-based configuration flow](figures/config-flow.png)
+
+DAC/ADC를 초기화·캘리브레이션한 뒤, 시험 채널마다 다음 순서를 반복합니다. TX가 4-QAM 파일럿을 보내면 RX의 on-chip scope가 수신 샘플을 캡처하고, 호스트 PC가 MATLAB으로 부채널 응답과 SNR을 추정해 TX 비트·전력 로딩과 RX FDE 계수를 SPI로 설정합니다. RX가 동기화 시퀀스를 찾지 못하면 호스트가 동기 검출 임계값을 바꿔 다시 탐색하게 하고, 동기가 잡히면 on-chip constellation scanner와 BER counter로 수신 constellation과 BER을 측정합니다.
+
 ## 실측 결과
 
-| 조건 | Sampling rate | Data rate | Aggregate BER |
-|---|---:|---:|---:|
-| Loopback | 20 GS/s | 51 Gb/s | 5.2 × 10⁻³ |
-| Notch channel | 16 GS/s | 27 Gb/s | 3.9 × 10⁻³ |
+| 조건 | 채널 특성 | Sampling rate | Data rate | Aggregate BER |
+|---|---|---:|---:|---:|
+| Point-to-point 기준 링크 | 대역 내 notch 없음 · 손실 5 dB | 20 GS/s | 51 Gb/s | 5.2 × 10⁻³ |
+| Notch 채널 | 1.8·5.5 GHz notch | 16 GS/s | 27 Gb/s | 3.9 × 10⁻³ |
+| **Multidrop bus — MDB_2G** (추가 측정) | 1.8·5.5 GHz notch | 12 GS/s | 19.1 Gb/s | 1.8 × 10⁻³ |
+| **Multidrop bus — MDB_4G** (추가 측정) | 3.5 GHz notch | 12 GS/s | 19.5 Gb/s | 3.1 × 10⁻⁴ |
 
-![Loopback constellation and channel](figures/loopback-and-channel.png)
+Notch 채널과 MDB_2G는 채널 응답이 같은 1.8·5.5 GHz notch 보드에서 측정한 결과입니다. Notch 채널은 16 GS/s에서, MDB_2G는 RX 입력에 3 dB attenuator를 넣고 12 GS/s에서 측정했습니다.
 
-Loopback의 constellation과 notch 보드·채널 응답입니다. 1.8 GHz와 5.5 GHz에 notch가 나타납니다.
+![Point-to-point constellation and notch channel](figures/loopback-and-channel.png)
+
+그림 위쪽의 두 constellation은 point-to-point 기준 링크(20 GS/s)의 64-QAM·32-QAM 캡처로, 뒤의 'Multidrop bus 추가 측정' 절에 실린 SNR·constellation 그림의 (d)·(g)와 같습니다. 두 constellation에 적힌 BER은 측정한 EVM으로 추정한 값입니다. 그림 아래쪽은 notch 채널 보드 사진과 채널 응답으로, 대역 내 1.8 GHz와 5.5 GHz에 notch가 있고 Nyquist 표시(8 GHz)는 16 GS/s 측정 기준입니다.
 
 ![Notch SNR loading constellation](figures/notch-results.png)
 
-Notch 채널의 SNR, 로딩 분포와 constellation을 함께 제시합니다.
+Notch 채널(16 GS/s)의 부채널 SNR, 비트·전력 로딩과 constellation을 함께 제시합니다.
+
+### Multidrop bus 추가 측정
+
+![Module link topologies](figures/p2p-vs-multidrop.png)
+
+Point-to-point 구조(a)에서는 base controller가 모듈마다 전용 PHY를 두고, multidrop 구조(b)에서는 여러 모듈이 base controller의 PHY 하나를 공통 버스로 공유합니다. 각 분기점과 그 분기점에 연결된 부하가 임피던스 불연속을 만들고, 직접 신호와 반사 신호가 상쇄되는 주파수에서 채널 응답에 깊은 notch가 생깁니다. 추가 측정에서는 notch 위치가 다른 multidrop 보드 두 개(MDB_2G·MDB_4G, 둘 다 선로마다 open stub 1개)를 각각 시험 채널로 연결해 링크를 측정했습니다.
+
+![MDB channel responses](figures/mdb-channels.png)
+
+MDB_2G와 MDB_4G의 채널 응답입니다. 두 보드 모두 12 GS/s에서 RX 입력에 3 dB attenuator를 넣고 측정했으며, MDB_2G의 1.8·5.5 GHz notch와 MDB_4G의 3.5 GHz notch는 모두 Nyquist 주파수(6 GHz)보다 낮습니다. Notch 손실은 MDB_2G가 1.8 GHz에서 31.5 dB, 5.5 GHz에서 26.0 dB이고, MDB_4G가 3.5 GHz에서 28.5 dB입니다. MDB_2G에서는 더 깊은 1.8 GHz notch 근처의 18–20번, MDB_4G에서는 3.5 GHz notch 근처의 35–38번 부채널에 비트를 할당하지 않았습니다. 16·32·48번 부채널(1.5·3.0·4.5 GHz)은 두 보드 모두 8-way time-interleaved ADC의 interleaving spur(Fs/8의 배수)를 피하려고 비워 두었습니다.
+
+![Subchannel SNR and constellations](figures/snr-constellations.png)
+
+파일럿으로 구한 부채널 SNR(a–c)과 수신 constellation(d–i)입니다. 그림에 적힌 BER은 multidrop 두 보드에서는 해당 캡처 한 장의 값이고, point-to-point 기준 링크의 (d)·(g)에서는 측정한 EVM으로 추정한 값입니다. 아래 표의 aggregate BER은 비트를 실은 모든 부채널의 bitstream에서 집계한 결과입니다.
+
+| | MDB_2G | MDB_4G |
+|---|---:|---:|
+| Sampling rate | 12 GS/s | 12 GS/s |
+| CP 길이 | 8 samples | 8 samples |
+| 평균 부채널 SNR | 15.2 dB | 16.9 dB |
+| Data rate | 19.1 Gb/s | 19.5 Gb/s |
+| Aggregate BER | 1.8 × 10⁻³ | 3.1 × 10⁻⁴ |
+| Bit/sample | 1.6 | 1.6 |
+
+같은 측정 조건에서 MDB_4G는 MDB_2G보다 평균 부채널 SNR과 data rate가 높고 aggregate BER이 낮습니다. Bit/sample은 data rate를 sampling rate로 나눈 값(CP 샘플 포함)으로, multidrop 두 보드는 1.6이고 대역 내 notch가 없는 point-to-point 기준 링크(20 GS/s, 51 Gb/s)는 2.55입니다.
+
+### 전력과 면적
 
 ![Power](figures/power.png)
 
-Loopback 기준 551 mW, 10.8 pJ/b를 보고합니다.
+Point-to-point 기준 링크(그림 각주에는 loopback으로 표기)에서 51 Gb/s로 동작할 때 TRX 전력은 551 mW(10.8 pJ/b)입니다. RX DSP(181 mW)와 TX DSP(173 mW)가 전체의 64%를 차지하고, DAC는 99 mW, ADC는 77 mW, TX 클럭 분배는 22 mW를 소비합니다. Active area는 0.411 mm²이고 그중 71.8%가 TX/RX DSP입니다. FFT는 RX DSP 로직 면적의 39%, IFFT는 TX DSP 로직 면적의 53%입니다.
 
 
 [RFSoC 단계별 검증](../RFSoC/README.md) · [← 석사 연구](../README.md)

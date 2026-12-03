@@ -10,7 +10,7 @@
 
 | 프로젝트 | 분야 | 대표 결과 |
 |---|---|---|
-| [KETI DMT Transceiver](MS/KETI/README.md) | 14 nm FinFET · 설계 → tape-out → 실측 | loopback **51 Gb/s** · 551 mW |
+| [KETI DMT Transceiver](MS/KETI/README.md) | 14 nm FinFET · 설계 → tape-out → 실측 | point-to-point **51 Gb/s** · 551 mW · multidrop 보드 2종 측정 |
 | [On-chip Adaptive Bit/Power Loading and Equalization](MS/Adaptive-BPL/README.md) | 석사학위논문 · RTL → RFSoC → 28 nm P&R | 온칩 재적응 BER **1.4 × 10⁻¹ → 1.8 × 10⁻⁷** · 2.80 Gb/s |
 | [광대역 칩간 인터페이스](MS/Samsung-NRF/README.md) | 삼성미래기술 · NRF · TSMC 28 nm | 디코더 ON/OFF **BER 300배** |
 | [RFSoC 하드웨어 검증](MS/RFSoC/README.md) | ZCU111 · 단계별 검증 방법론 | 최대 **128-QAM** 성상 확인 |

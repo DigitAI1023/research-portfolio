@@ -87,15 +87,15 @@ DAC/ADC를 초기화·캘리브레이션한 뒤, 시험 채널마다 다음 순�
 | 조건 | 채널 특성 | Sampling rate | Data rate | Aggregate BER |
 |---|---|---:|---:|---:|
 | Point-to-point 기준 링크 | 대역 내 notch 없음 · 손실 5 dB | 20 GS/s | 51 Gb/s | 5.2 × 10⁻³ |
-| Notch 채널 | 1.8·5.5 GHz notch | 16 GS/s | 27 Gb/s | 3.9 × 10⁻³ |
+| Notch 채널 (MDB_2G 보드) | 1.8·5.5 GHz notch | 16 GS/s | 27 Gb/s | 3.9 × 10⁻³ |
 | **Multidrop bus — MDB_2G** (추가 측정) | 1.8·5.5 GHz notch | 12 GS/s | 19.1 Gb/s | 1.8 × 10⁻³ |
 | **Multidrop bus — MDB_4G** (추가 측정) | 3.5 GHz notch | 12 GS/s | 19.5 Gb/s | 3.1 × 10⁻⁴ |
 
-Notch 채널과 MDB_2G는 채널 응답이 같은 1.8·5.5 GHz notch 보드에서 측정한 결과입니다. Notch 채널은 16 GS/s에서, MDB_2G는 RX 입력에 3 dB attenuator를 넣고 12 GS/s에서 측정했습니다.
+Notch 채널과 MDB_2G는 같은 보드입니다. 이 보드를 16 GS/s로 측정한 결과가 Notch 채널 행이고, 추가 측정에서는 RX 입력에 3 dB attenuator를 넣고 12 GS/s로 다시 측정했습니다.
 
 ![Point-to-point constellation and notch channel](figures/loopback-and-channel.png)
 
-그림 위쪽의 두 constellation은 point-to-point 기준 링크(20 GS/s)의 64-QAM·32-QAM 캡처로, 뒤의 'Multidrop bus 추가 측정' 절에 실린 SNR·constellation 그림의 (d)·(g)와 같습니다. 두 constellation에 적힌 BER은 측정한 EVM으로 추정한 값입니다. 그림 아래쪽은 notch 채널 보드 사진과 채널 응답으로, 대역 내 1.8 GHz와 5.5 GHz에 notch가 있고 Nyquist 표시(8 GHz)는 16 GS/s 측정 기준입니다.
+그림 위쪽의 두 constellation은 point-to-point 기준 링크(20 GS/s)의 64-QAM·32-QAM 캡처로, 뒤의 'Multidrop bus 추가 측정' 절에 실린 SNR·constellation 그림의 (d)·(g)와 같습니다. 두 constellation에 적힌 BER은 측정한 EVM으로 추정한 값입니다. 그림 아래쪽은 notch 채널 보드(MDB_2G) 사진과 채널 응답으로, 대역 내 1.8 GHz와 5.5 GHz에 notch가 있고 Nyquist 표시(8 GHz)는 16 GS/s 측정 기준입니다.
 
 ![Notch SNR loading constellation](figures/notch-results.png)
 

@@ -10,7 +10,7 @@ Single tone으로 변환기와 신호 경로를 확인한 뒤, Multi tone·SNR �
 flowchart LR
  PC[PC MATLAB / SPI 제어] --> RF[RFSoC 설정 및 관측]
  B[BRAM 시험 신호 또는 TX DSP] --> DAC[RF DAC]
- DAC --> CH[Loopback / 채널 보드]
+ DAC --> CH[Point-to-point 직결 / 채널 보드]
  CH --> ADC[RF ADC / Calibration]
  ADC --> RX[동기화 → CP 제거 → FFT → FDE]
  RX --> SC[Constellation scanner]
@@ -27,17 +27,17 @@ ZCU111 평가 보드에 아날로그 front-end card를 올려 4 lane을 구성�
 <table>
 <tr>
 <td width="46%"><img src="figures/setup-zcu111-vfe.jpg" alt="ZCU111 with VFE-100 front-end card"></td>
-<td width="54%"><img src="figures/setup-zcu111-loopback.jpg" alt="SMA loopback wiring on VFE-100"></td>
+<td width="54%"><img src="figures/setup-zcu111-p2p.jpg" alt="SMA point-to-point wiring on VFE-100"></td>
 </tr>
 <tr>
 <td>XM500을 제거하고 VFE-100을 ZCU111에 연결한 상태.</td>
-<td>front-end card의 IN1~IN4를 OUT1~OUT4에 SMA로 연결한 loopback 배선.</td>
+<td>front-end card의 IN1~IN4를 OUT1~OUT4에 SMA로 연결한 point-to-point 직결 배선.</td>
 </tr>
 </table>
 
 DAC 4채널은 tile 228 하나에 들어가 채널 간 정렬이 이미 보장되므로 MTS가 필요 없습니다. ADC는 tile 224/225를 쓰고 LMX2594 U102 하나에서 클럭을 받으므로, 같은 PLL을 공유하는 두 tile을 MTS로 묶었습니다.
 
-채널을 거치는 측정에서는 loopback 대신 별도 channel board를 SMA로 연결합니다.
+채널을 거치는 측정에서는 point-to-point 직결 대신 별도 channel board를 SMA로 연결합니다.
 
 ## 1 Single tone과 ADC calibration
 
@@ -47,13 +47,13 @@ DAC 4채널은 tile 228 하나에 들어가 채널 간 정렬이 이미 보장�
 
 시간 파형과 스펙트럼으로 DAC→채널→ADC 경로를 점검합니다.
 
-<details><summary>Loopback과 channel board 조건 비교</summary>
+<details><summary>Point-to-point 직결과 channel board 조건 비교</summary>
 
-![Loopback calibration](figures/rx-s17-0.png)
+![Point-to-point direct calibration](figures/rx-s17-0.png)
 
 ![Channel board calibration](figures/rx-s19-0.png)
 
-각각 DAC 16-bit 설정의 loopback과 channel board 조건입니다.
+각각 DAC 16-bit 설정의 point-to-point 직결과 channel board 조건입니다.
 
 </details>
 

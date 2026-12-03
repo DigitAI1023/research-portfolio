@@ -4,7 +4,7 @@
 
 PnR 툴 안에서 보는 타이밍 · DRC · LVS는 빠른 추정이거나 근사입니다. 최종 판정은 사인오프 툴로 다시 합니다. 배선의 기생 R · C를 공정사 모델로 다시 뽑고 (StarRC), 그 값으로 타이밍을 다시 계산하고 (PrimeTime), 실제 도형으로 공정 규칙과 회로 일치를 확인하고 (Calibre), 지연을 붙인 netlist로 기능을 보고 (Questa), 전원망의 전압 강하와 전류 밀도를 봅니다 (RedHawk).
 
-이 페이지는 단계마다 **무엇을 넣고, 무엇을 보고 통과로 판단하며, 처음 돌릴 때 어디서 걸리는지**를 정리한 것입니다. TSMC 28 nm에서 쓰던 원래 흐름을 Samsung 28 nm로 옮기는 작업 ([Back-end 흐름 이식 — TSMC 28 nm → Samsung 28 nm](../MS/SS28-Backend-Porting/README.md))을 하면서 정리했고, 단계마다 어디까지 돌렸는지는 그 페이지에 적었습니다. 공정 · 라이브러리 · 설계 고유의 이름과 값은 빼고 일반적인 형태로 적었습니다.
+이 페이지는 단계마다 **무엇을 넣고, 무엇을 보고 통과로 판단하며, 처음 돌릴 때 어디서 걸리는지**를 정리한 것입니다. TSMC 28 nm에서 쓰던 원래 흐름을 Samsung 28 nm로 옮기는 작업 ([Back-end Flow 포팅 — TSMC 28 nm → Samsung 28 nm](../MS/SS28-Backend-Porting/README.md))을 하면서 정리했고, 단계마다 어디까지 돌렸는지는 그 페이지에 적었습니다. 공정 · 라이브러리 · 설계 고유의 이름과 값은 빼고 일반적인 형태로 적었습니다.
 
 **사용 도구** — Synopsys IC Compiler II · StarRC · PrimeTime · Siemens Calibre · Questa · Ansys RedHawk
 
@@ -542,7 +542,7 @@ dynamic IR 강하가 일부 구역에 몰리면, 다음 순서로 원인을 좁�
 - 튜토리얼 2 · [다른 공정으로 백엔드 흐름 옮기기 — 체크리스트](02-porting-a-backend-flow.md)
 - 튜토리얼 3 · [ICC2 Reference Methodology — 단계 실행과 성공 판정](03-icc2-rm-run-and-check.md)
 - 튜토리얼 4 · [타이밍 결과 읽기 — setup · hold · 코너 · CCD · SI](04-reading-timing-results.md)
-- [Back-end 흐름 이식 — TSMC 28 nm → Samsung 28 nm](../MS/SS28-Backend-Porting/README.md) — 이 흐름을 실제로 옮긴 기록
+- [Back-end Flow 포팅 — TSMC 28 nm → Samsung 28 nm](../MS/SS28-Backend-Porting/README.md) — 이 흐름을 실제로 옮긴 기록
 - [TSMC 28 nm Back-end Flow 실습](../MS/PnR-28nm/README.md) — 처음 백엔드 전 과정을 돌려 본 실습
 
 ---

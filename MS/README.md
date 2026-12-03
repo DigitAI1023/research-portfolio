@@ -8,8 +8,8 @@ DGIST CASSP Lab. 고속 유선 통신 DSP의 알고리즘 설계부터 RTL 구�
 | [On-chip Adaptive Bit/Power Loading and Equalization](Adaptive-BPL/README.md) | 석사학위논문 · RTL → RFSoC → 28 nm P&R | 온칩 재적응 BER **1.4 × 10⁻¹ → 1.8 × 10⁻⁷** · 2.80 Gb/s |
 | [광대역 칩간 인터페이스](Samsung-NRF/README.md) | 삼성미래기술 · NRF · TSMC 28 nm | 디코더 ON/OFF **BER 300배** |
 | [RFSoC 하드웨어 검증](RFSoC/README.md) | ZCU111 · 단계별 검증 방법론 | 최대 **128-QAM** 성상 확인 |
-| [28 nm Back-end Flow 실습](PnR-28nm/README.md) | DC → PnR → sign-off 전 과정 | LVS clean · **WNS/TNS 0** |
-| [Back-end 흐름 이식 — TSMC 28 nm → Samsung 28 nm](SS28-Backend-Porting/README.md) | 디지털 DSP 블록 · ICC2 RM | 1차 PnR 완주 · LVS **CORRECT** |
+| [TSMC 28 nm Back-end Flow 실습](PnR-28nm/README.md) | 예제 설계(32-tap FFT) · DC → PnR → sign-off 전 과정 | LVS clean · **WNS/TNS 0** |
+| [Back-end Flow 포팅 — TSMC 28 nm → Samsung 28 nm](SS28-Backend-Porting/README.md) | 실제 칩의 디지털 DSP 블록 · ICC2 RM | 1차 PnR 완주 · LVS **CORRECT** |
 | [Mixed-Signal 회로 설계](Mixed-Signal/README.md) | 수업 프로젝트 · 28 nm | LC VCO FoM **186.68 dBc/Hz** |
 
 ---
@@ -26,7 +26,7 @@ DGIST CASSP Lab. 고속 유선 통신 DSP의 알고리즘 설계부터 RTL 구�
 
 **검증 기반** — 위 세 과제 모두 RFSoC로 실시간 검증했습니다. 단계별 검증 방법론을 별도 페이지로 정리했습니다.
 
-**공정 이식** — 실습 다음에는 실제 칩 블록의 back-end 흐름을 맡았습니다. TSMC 28 nm에서 쓰던 원래 흐름을 Samsung 28 nm로 옮기고 있습니다. 1차로 합성부터 PnR · 추출 · STA까지 에러 없이 끝까지 돌렸고, Calibre LVS도 일치했습니다. 진행 상황은 [Back-end 흐름 이식 — TSMC 28 nm → Samsung 28 nm](SS28-Backend-Porting/README.md)에, 이 과정에서 정리한 내용은 [디지털 백엔드 튜토리얼](../tutorials/README.md)에 묶었습니다.
+**공정 포팅** — 실습 다음에는 실제 칩 블록의 back-end 흐름을 맡았습니다. TSMC 28 nm에서 쓰던 원래 흐름을 Samsung 28 nm로 옮기고 있습니다. 1차로 합성부터 PnR · 추출 · STA까지 에러 없이 끝까지 돌렸고, Calibre LVS도 일치했습니다. 진행 상황은 [Back-end Flow 포팅 — TSMC 28 nm → Samsung 28 nm](SS28-Backend-Porting/README.md)에, 이 과정에서 정리한 내용은 [디지털 백엔드 튜토리얼](../tutorials/README.md)에 묶었습니다.
 
 **회로 설계** — 수업 프로젝트로 BGR, LC VCO, Charge-Pump PLL을 28 nm에서 설계했습니다.
 

@@ -2,7 +2,7 @@
 
 **튜토리얼 3 · RM 구조 → 한 단계씩 실행 → 성공 판정 → 기준 run과 비교**
 
-[TSMC 28 nm Back-end Flow 실습](../MS/PnR-28nm/README.md)에서는 IC Compiler로 단계별 스크립트를 하나씩 돌렸습니다. [Back-end 흐름 이식 — TSMC 28 nm → Samsung 28 nm](../MS/SS28-Backend-Porting/README.md) 프로젝트에서는 PnR을 Synopsys IC Compiler II (ICC2)의 Reference Methodology (RM)로 돌렸습니다. RM은 Synopsys가 제공하는 단계별 참조 스크립트 묶음입니다.
+[TSMC 28 nm Back-end Flow 실습](../MS/PnR-28nm/README.md)에서는 IC Compiler로 단계별 스크립트를 하나씩 돌렸습니다. [Back-end Flow 포팅 — TSMC 28 nm → Samsung 28 nm](../MS/SS28-Backend-Porting/README.md) 프로젝트에서는 PnR을 Synopsys IC Compiler II (ICC2)의 Reference Methodology (RM)로 돌렸습니다. RM은 Synopsys가 제공하는 단계별 참조 스크립트 묶음입니다.
 
 1차 run에서 가장 자주 다시 확인한 것은 배치·배선 결과 자체보다 **'단계가 끝났다'와 '단계가 성공했다'를 구분하는 일**이었습니다. 이 페이지는 그 프로젝트를 하면서 정리한 실행·판정 방법입니다. RM의 구성, 단계를 안전하게 띄우는 법, 로그로 성공을 판정하는 기준, 오해하기 쉬운 검사, 저장된 블록을 보는 법, 기준 run과 단계별로 비교하는 법을 차례로 적었습니다.
 

@@ -4,7 +4,7 @@
 
 디지털 백엔드를 처음 시작하면 단계도 많고 툴마다 읽고 쓰는 파일도 달라서, 지금 보고 있는 숫자가 어느 단계의 것인지부터 헷갈립니다. 이 페이지는 한 블록을 RTL에서 GDS까지 끝까지 가져가는 흐름을 단계별로 정리합니다. 단계마다 무엇을 왜 하는지, 무엇을 받아 무엇을 넘기는지, 다음 단계로 가기 전에 무엇을 확인하는지, 어디서 자주 막히는지를 적었습니다.
 
-내용은 32-tap FFT를 예제로 백엔드 전 과정을 처음 돌려 본 [TSMC 28 nm Back-end Flow 실습](../MS/PnR-28nm/README.md)과, TSMC 28 nm에서 쓰던 원래 흐름을 Samsung 28 nm로 옮기는 [Back-end 흐름 이식 — TSMC 28 nm → Samsung 28 nm](../MS/SS28-Backend-Porting/README.md) 작업을 하면서 정리했습니다. 이식의 진행 상황은 그 페이지에 적었습니다. **특정 공정 키트나 설계에 묶인 값은 빼고, 어느 프로젝트에나 쓸 수 있는 흐름만 남겼습니다.**
+내용은 32-tap FFT를 예제로 백엔드 전 과정을 처음 돌려 본 [TSMC 28 nm Back-end Flow 실습](../MS/PnR-28nm/README.md)과, TSMC 28 nm에서 쓰던 원래 흐름을 Samsung 28 nm로 옮기는 [Back-end Flow 포팅 — TSMC 28 nm → Samsung 28 nm](../MS/SS28-Backend-Porting/README.md) 작업을 하면서 정리했습니다. 포팅의 진행 상황은 그 페이지에 적었습니다. **특정 공정 키트나 설계에 묶인 값은 빼고, 어느 프로젝트에나 쓸 수 있는 흐름만 남겼습니다.**
 
 이 페이지는 전체 지도입니다. 1–3절(합성 · 라이브러리 준비 · PnR)은 단계마다 확인할 것과 자주 막히는 곳까지 적었고, 4–8절(추출부터 IR · EM까지)은 하는 일 · 주고받는 파일 · 넘어가기 전에 확인할 것만 짧게 적은 뒤 튜토리얼 5 [사인오프 준비 — 추출 · STA · DRC/LVS · 게이트 시뮬레이션 · IR/EM](05-signoff-prep.md)의 해당 절로 연결했습니다. PnR 단계를 띄우고 판정하는 자세한 방법은 튜토리얼 3 [ICC2 Reference Methodology — 단계 실행과 성공 판정](03-icc2-rm-run-and-check.md)에 있습니다.
 
@@ -355,4 +355,4 @@ clock uncertainty는 단계에 따라 바뀝니다. CTS 전에는 아직 없는 
 
 ---
 
-← [디지털 백엔드 튜토리얼](README.md) · [Back-end 흐름 이식 — TSMC 28 nm → Samsung 28 nm](../MS/SS28-Backend-Porting/README.md) · [TSMC 28 nm Back-end Flow 실습](../MS/PnR-28nm/README.md)
+← [디지털 백엔드 튜토리얼](README.md) · [Back-end Flow 포팅 — TSMC 28 nm → Samsung 28 nm](../MS/SS28-Backend-Porting/README.md) · [TSMC 28 nm Back-end Flow 실습](../MS/PnR-28nm/README.md)

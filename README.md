@@ -14,8 +14,8 @@
 | [On-chip Adaptive Bit/Power Loading and Equalization](MS/Adaptive-BPL/README.md) | 석사학위논문 · RTL → RFSoC → 28 nm P&R | 온칩 재적응 BER **1.4 × 10⁻¹ → 1.8 × 10⁻⁷** · 2.80 Gb/s |
 | [광대역 칩간 인터페이스](MS/Samsung-NRF/README.md) | 삼성미래기술 · NRF · TSMC 28 nm | 디코더 ON/OFF **BER 300배** |
 | [RFSoC 하드웨어 검증](MS/RFSoC/README.md) | ZCU111 · 단계별 검증 방법론 | 최대 **128-QAM** 성상 확인 |
-| [28 nm Back-end Flow 실습](MS/PnR-28nm/README.md) | DC → PnR → sign-off 전 과정 | LVS clean · **WNS/TNS 0** |
-| [Back-end 흐름 이식 — TSMC 28 nm → Samsung 28 nm](MS/SS28-Backend-Porting/README.md) | 디지털 DSP 블록 · ICC2 RM | 1차 PnR 완주 · LVS **CORRECT** |
+| [TSMC 28 nm Back-end Flow 실습](MS/PnR-28nm/README.md) | 예제 설계(32-tap FFT) · DC → PnR → sign-off 전 과정 | LVS clean · **WNS/TNS 0** |
+| [Back-end Flow 포팅 — TSMC 28 nm → Samsung 28 nm](MS/SS28-Backend-Porting/README.md) | 실제 칩의 디지털 DSP 블록 · ICC2 RM | 1차 PnR 완주 · LVS **CORRECT** |
 | [Mixed-Signal 회로 설계](MS/Mixed-Signal/README.md) | 수업 프로젝트 · 28 nm | LC VCO FoM **186.68 dBc/Hz** |
 
 <table>
@@ -105,11 +105,11 @@
 | **RTL 검증** | ModelSim | KETI, On-chip BPL, 3L4W — FXP 모델과 bit-exact 대조 |
 | | Cadence Xcelium | KETI DMT TRX post-simulation |
 | | Xilinx Vivado | RFSoC 구현·ILA 캡처, LEGv8 CPU RTL 시뮬레이션 |
-| **합성 · Back-end** | Synopsys Design Compiler | KETI TRX, 3L4W 인터페이스, 28 nm PnR 실습, 2D FSM, LEGv8 CPU |
+| **합성 · Back-end** | Synopsys Design Compiler | KETI TRX, 3L4W 인터페이스, TSMC 28 nm PnR 실습, 2D FSM, LEGv8 CPU |
 | | Synopsys Formality | RTL ↔ netlist 등가 검증 |
 | | Synopsys PrimeTime | Pre-STA · Post-STA · PT-ECO |
-| | Synopsys IC Compiler | PnR — floorplan · powerplan · CTS · route · chip finish (3L4W 인터페이스, 28 nm PnR 실습) |
-| | Synopsys IC Compiler II | PnR — Reference Methodology 흐름, 공정 이식 (Back-end 흐름 이식) |
+| | Synopsys IC Compiler | PnR — floorplan · powerplan · CTS · route · chip finish (3L4W 인터페이스, TSMC 28 nm PnR 실습) |
+| | Synopsys IC Compiler II | PnR — Reference Methodology 흐름, 공정 포팅 (Back-end Flow 포팅) |
 | | Ansys RedHawk | VCD 기반 전력·IR-drop 해석 (On-chip Adaptive BPL·FDE, TSMC 28 nm HPC+) |
 | | Synopsys StarRC | 기생 성분 추출 (SPEF) |
 | **커스텀 회로** | Cadence Virtuoso | LC VCO · BGR · CP-PLL (28 nm), Ring VCO (90 nm), Ring OSC (TSMC 28 nm) |
@@ -142,7 +142,7 @@
 |---|---|
 | **삼성 14 nm FinFET** | KETI DMT Transceiver — tape-out 완료 |
 | **TSMC 28 nm** | On-chip Adaptive BPL·FDE (P&R 완료), 3L4W 인터페이스 (tape-out 예정), Ring Oscillator full-custom, PnR 실습, Mixed-Signal |
-| **Samsung 28 nm** | Back-end 흐름 이식 (진행 중) |
+| **Samsung 28 nm** | Back-end Flow 포팅 — 디지털 DSP 블록 (진행 중) |
 | CMOS 90 nm | Ring VCO, 1-bit Full Adder |
 | Nangate 45 nm Open Cell | 2D FSM, LEGv8 ARM CPU 합성 |
 
@@ -156,6 +156,6 @@
 | **RTL 설계** | MATLAB→HDL 자동 생성, bit-exact 검증, 논리 합성 |
 | **FPGA 검증** | 실시간 constellation·BER 측정, SPI 제어, 2보드 클럭 동기화 |
 | **실칩 측정** | 14 nm FinFET TRX, PCB 설계, 고속 측정 장비 |
-| **디지털 Back-end** | 합성 · PnR (ICC / ICC2 RM) · 기생 추출 · STA · DRC/LVS, 공정 이식 |
+| **디지털 Back-end** | 합성 · PnR (ICC / ICC2 RM) · 기생 추출 · STA · DRC/LVS, 공정 포팅 |
 | **아날로그 회로** | Ring VCO, LC VCO, BGR, CP-PLL, 증폭기 |
 | **Layout** | CMOS 90 nm · TSMC 28 nm full-custom, DRC/LVS, PEX |

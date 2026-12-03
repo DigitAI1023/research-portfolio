@@ -18,7 +18,7 @@ TSMC 28 nm 실습에서 백엔드 전 과정을 처음 돌려 본 경험과, TSM
 ## 관련 프로젝트
 
 - [TSMC 28 nm Back-end Flow 실습](../MS/PnR-28nm/README.md) — 예제 설계로 백엔드 전 과정을 처음 돌려 본 실습
-- [Back-end 흐름 이식 — TSMC 28 nm → Samsung 28 nm](../MS/SS28-Backend-Porting/README.md) — 이 튜토리얼들의 바탕이 된 포팅 기록
+- [Back-end Flow 포팅 — TSMC 28 nm → Samsung 28 nm](../MS/SS28-Backend-Porting/README.md) — 이 튜토리얼들의 바탕이 된 포팅 기록
 
 포팅 작업에서 스크립트 수정 · 로그 분석 · 교차 확인을 할 때와 이 튜토리얼들을 정리할 때 AI 코딩 도구(Claude Code)를 함께 썼고, 서버에서 단계를 띄우고 결과를 판단하고 무엇을 고칠지 정하는 일과 튜토리얼 내용을 확인하는 일은 제가 했습니다.
 

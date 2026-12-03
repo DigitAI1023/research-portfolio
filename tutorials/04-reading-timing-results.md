@@ -4,7 +4,7 @@
 
 Back-end에서는 단계마다 타이밍 숫자가 나옵니다. DC 합성, IC Compiler II(ICC2)의 PnR 단계들, StarRC 추출 뒤의 PrimeTime(PT)이 모두 WNS와 TNS를 보고합니다. 그런데 **같은 이름의 WNS라도 클럭(ideal / propagated), RC 상태, uncertainty, SI(signal integrity, 이웃 선과의 crosstalk) 설정에 따라 뜻이 다릅니다.**
 
-이 페이지는 TSMC 28 nm에서 쓰던 원래 흐름을 Samsung 28 nm로 옮기는 [Back-end 흐름 이식 — TSMC 28 nm → Samsung 28 nm](../MS/SS28-Backend-Porting/README.md) 작업을 하면서 정리한 읽는 법입니다. 단계마다 보고서를 앞뒤 단계의 보고서와 나란히 놓고 읽었습니다. 단계 사이에서 숫자가 크게 움직인 경우를 따져 보면, 설계가 바뀐 것이 아니라 재는 기준(uncertainty, RC 상태, SI, 세는 방식)이 바뀐 경우가 여러 번 있었습니다. 그래서 단계 사이에서 숫자가 움직이면 먼저 기준을 맞춰 다시 재고, 그 뒤에도 남는 변화만 설계 문제로 다뤘습니다.
+이 페이지는 TSMC 28 nm에서 쓰던 원래 흐름을 Samsung 28 nm로 옮기는 [Back-end Flow 포팅 — TSMC 28 nm → Samsung 28 nm](../MS/SS28-Backend-Porting/README.md) 작업을 하면서 정리한 읽는 법입니다. 단계마다 보고서를 앞뒤 단계의 보고서와 나란히 놓고 읽었습니다. 단계 사이에서 숫자가 크게 움직인 경우를 따져 보면, 설계가 바뀐 것이 아니라 재는 기준(uncertainty, RC 상태, SI, 세는 방식)이 바뀐 경우가 여러 번 있었습니다. 그래서 단계 사이에서 숫자가 움직이면 먼저 기준을 맞춰 다시 재고, 그 뒤에도 남는 변화만 설계 문제로 다뤘습니다.
 
 > 이 페이지의 숫자는 모두 설명용 **예시**입니다. 실제 설계의 숫자가 아닙니다.
 
@@ -415,7 +415,7 @@ flowchart TD
 
 **관련 페이지**
 
-- [Back-end 흐름 이식 — TSMC 28 nm → Samsung 28 nm](../MS/SS28-Backend-Porting/README.md)
+- [Back-end Flow 포팅 — TSMC 28 nm → Samsung 28 nm](../MS/SS28-Backend-Porting/README.md)
 - [TSMC 28 nm Back-end Flow 실습](../MS/PnR-28nm/README.md)
 - 튜토리얼 1 · [디지털 백엔드 흐름 한눈에 보기 (RTL → GDS)](01-backend-flow-overview.md)
 - 튜토리얼 2 · [다른 공정으로 백엔드 흐름 옮기기 — 체크리스트](02-porting-a-backend-flow.md)

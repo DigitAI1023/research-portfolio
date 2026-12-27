@@ -79,9 +79,9 @@ DAC 4채널은 tile 228 하나에 들어가 채널 간 정렬이 이미 보장�
 
 ## 4 동기화와 내부 데이터패스 관측
 
-![Synchronization peak](figures/keti-s16-1.png)
+![Sign correlator output read by the internal scope: peak 64, at most 46 elsewhere](figures/sync-correlator-output.png)
 
-동기화 peak를 확인해 심볼 시작 위치를 찾습니다.
+RFSoC 내부 scope로 읽은 sign correlator 출력입니다. 가로축은 sample index, 세로축은 동기화 시퀀스 64 sample 중 부호가 일치한 개수입니다. 시퀀스가 정확히 맞는 위치에서 최댓값 64가 나오고 나머지 위치에서는 46 이하이므로, 이 peak로 심볼 시작 위치를 찾습니다.
 
 | FFT 이후 MATLAB | FFT 이후 RFSoC |
 |---|---|

@@ -62,7 +62,7 @@ delay를 재려면 입력 하나만 움직여야 하므로, **A와 B는 DC로 �
 
 Sum은 Cout을 받아 만들어지므로 Sum delay가 Cout delay 위에 얹힙니다. 그런데 Delete(A = B = 0)와 Generate(A = B = 1)에서는 Cout이 Cin과 무관하게 각각 0과 1로 정해져 **Cin이 S까지만 전파**됩니다. Propagate(A ≠ B)에서만 `Co = AB + Ci(A+B)`가 `AB = 0`, `A+B = 1`이 되어 **`Co = Ci`**, 즉 Cin이 Cout을 거쳐 S까지 전파됩니다.
 
-그래서 Propagate의 S delay(28 ps)가 Delete·Generate(12~16 ps)의 두 배 가까이 나옵니다. Cout delay 17~18 ps가 그대로 더해진 결과입니다.
+그래서 Propagate의 S delay(28 ps)가 Delete·Generate(12–16 ps)의 두 배 가까이 나옵니다. Cout delay 17–18 ps가 그대로 더해진 결과입니다.
 
 ---
 

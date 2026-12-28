@@ -27,10 +27,10 @@
 
 IEEE 게재 논문의 PDF는 저작권 때문에 이 저장소에 포함하지 않았습니다. 석사 과정 논문까지 포함한 전체 목록은 [논문 · 발표 페이지](../publications/README.md)에 있습니다.
 
-| 제목 | 발표 | 저자 | 원본 |
-|---|---|---|---|
-| *Practical 2D FSM for Stochastic Computing with Improved Hardware Efficiency and Accuracy* | IEEE TENCON, 게재 · 포스터 발표 | Jiho Kim, **Gayoung Kang**, Youngmin Kim | IEEE Xplore |
-| *Mitigating Data Hazards in LEGv8 ARM Processor Using Geometric Approximation Speed Unit* | 2024 반도체공학회 하계학술대회, 포스터 발표 | 김은수, **강가영** (책임저자 허서원) | [📄](LEGv8-CPU/paper/2024_반도체공학회_하계학술대회_포스터.pdf) |
+| 제목 | 게재 / 발표 | 원본 |
+|---|---|---|
+| *Practical 2D FSM for Stochastic Computing with Improved Hardware Efficiency and Accuracy* | IEEE TENCON 2025 (포스터 발표) | IEEE Xplore |
+| *Mitigating Data Hazards in LEGv8 ARM Processor Using Geometric Approximation Speed Unit* | 반도체공학회 2024 하계 (포스터 발표) | [📄](LEGv8-CPU/paper/2024_반도체공학회_하계학술대회_포스터.pdf) |
 
 ---
 

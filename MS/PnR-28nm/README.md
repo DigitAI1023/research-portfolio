@@ -2,9 +2,9 @@
 
 **DC Synthesis → PnR → Sign-off → Post-simulation**
 
-[KETI DMT TRX](../KETI/README.md)의 PnR과 PCB는 외주로 진행됐습니다. 그런데 **업체와 제대로 소통하려면 제가 그 흐름을 알아야** 했습니다. 넘겨줄 RTL의 제약을 어떻게 잡아야 하는지, 핀을 어디에 둘 것인지, 타이밍 위반이 나면 어느 단계에서 막힌 것인지를 알고 요청해야 하기 때문입니다.
+[KETI 과제](../KETI/README.md) 칩의 PnR은 업체가 진행했습니다. **업체와 협의하려면 그 흐름을 알아야** 했습니다. 넘겨줄 RTL의 제약을 어떻게 잡아야 하는지, 핀을 어디에 둘 것인지, 타이밍 위반이 나면 어느 단계에서 막힌 것인지를 알고 요청해야 하기 때문입니다.
 
-그래서 **32-tap FFT를 예제로 삼아 back-end 전 과정을 직접 돌려봤습니다.**
+그래서 **32-tap FFT를 예제로 back-end 전 과정을 직접 수행했습니다.**
 
 **사용 도구** — Synopsys Design Compiler · Formality · PrimeTime · IC Compiler · StarRC · Siemens Calibre · Cadence Virtuoso · ModelSim · Tcl · MATLAB
 
@@ -77,7 +77,7 @@ RTL이 VHDL이므로 `dc.tcl`의 `analyze` 대상 언어를 Verilog에서 VHDL�
 </tr>
 </table>
 
-**핀 배치는 혼자 정할 수 없습니다.** 이 블록에 연결되는 쪽과 논의해서 side를 정하고, `genTDF_pin_fft32.m`로 TDF 파일을 자동 생성했습니다. **외주 업체와 소통할 때 실제로 협의해야 하는 지점**이 여기라는 것을 확인했습니다.
+**핀 배치는 혼자 정할 수 없습니다.** 이 블록에 연결되는 쪽과 논의해서 side를 정하고, `genTDF_pin_fft32.m`로 TDF 파일을 자동 생성했습니다. **PnR 업체와 소통할 때 실제로 협의해야 하는 지점**이 여기라는 것을 확인했습니다.
 
 `core utilization`은 core를 얼마나 빽빽하게 채울지 정합니다. 높을수록 면적은 줄지만 PnR이 어려워집니다.
 
@@ -178,7 +178,7 @@ RTL 생성부터 back-end까지 한 흐름으로 묶어, **파라미터를 바�
 이 실습으로 얻은 것은 **어느 단계에서 무엇이 결정되고, 무엇이 그 다음 단계로 넘어가는지**에 대한 감각입니다.
 
 - DC에서는 보이지 않던 hold가 Pre-STA에서, Pre-STA에서 보이지 않던 위반이 StarRC 이후 Post-STA에서 나타납니다. **위반이 언제 드러나는지 알아야 어느 단계로 되돌아갈지 판단할 수 있습니다.**
-- 핀 배치와 core utilization은 혼자 정하는 값이 아니라 **연결되는 쪽·외주 업체와 협의해야 하는 값**입니다.
+- 핀 배치와 core utilization은 혼자 정하는 값이 아니라 **연결되는 쪽·PnR 업체와 협의해야 하는 값**입니다.
 - best/worst corner를 번갈아 봐야 하고, 자동 ECO가 실패하면 수동 개입이 필요합니다.
 
 ---

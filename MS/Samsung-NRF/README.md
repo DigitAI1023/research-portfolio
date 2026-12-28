@@ -156,7 +156,7 @@ MATLAB에서 VHDL을 자동 생성하는 프레임워크를 만들어 per-tap �
 
 3L4W 구성에서는 wire마다 BRAM과 MUX를 하나씩 두어 4개 계통으로 늘리고, TX DSP 3개(3 lane + 1 redundancy)와 RX DSP 3개 사이에 3L4W front-end DSP를 끼웁니다. DAC/ADC는 각각 4채널 3.2 GS/s, 8 sample/clk이며 fabric은 400 MHz, DSP는 50 MHz로 돕니다.
 
-**4 wire를 differential로 쓴 이유** — DMT 신호는 Fs = 3.2 GS/s에서 0~1.6 GHz를 씁니다. 평가 보드의 single-ended 포트는 LF balun 2쌍(0.01~1.3 GHz)과 HF balun 2쌍(1.6~3.1 GHz)으로 나뉘어 4개 wire의 대역폭이 서로 달라집니다. 대역을 맞추려고 differential 포트를 썼습니다.
+**4 wire를 differential로 쓴 이유** — DMT 신호는 Fs = 3.2 GS/s에서 0–1.6 GHz를 씁니다. 평가 보드의 single-ended 포트는 LF balun 2쌍(0.01–1.3 GHz)과 HF balun 2쌍(1.6–3.1 GHz)으로 나뉘어 4개 wire의 대역폭이 서로 달라집니다. 대역을 맞추려고 differential 포트를 썼습니다.
 
 ### 2보드 구성
 

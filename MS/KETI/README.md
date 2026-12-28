@@ -148,13 +148,13 @@ Point-to-point 기준 링크에서 51 Gb/s로 동작할 때 TRX 전력은 551 mW
 |---|---|---|
 | 32 GS/s에 필요한 clock에 못 미침 | **64-way 병렬 구조**<br>(필요한 clock 1 GHz → 500 MHz) | 500 MHz clock으로 32 GS/s<br>(P&R 이후 시뮬레이션) |
 | 동기 위치를 놓치거나 두 번 검출 | **256-sample 동기 회로**<br>(기준 신호 길이 4배, 곱셈기 없음) | Peak와 잡음의 차이 약 6 dB 개선<br>(계산값) |
-| 일부 constellation이 밀림<br>(ADC의 interleaving spur) | **Centering adder**<br>(부채널별 덧셈 보정) | 등화로 없앨 수 없는 오차를 제거 |
+| 일부 constellation이 밀림<br>(특정 주파수의 spur) | **Centering adder**<br>(부채널별 덧셈 보정) | 등화로 없앨 수 없는 오차를 제거 |
 
 세 회로의 MATLAB 모델과 RTL을 만들어 FPGA에서 검증하고, TX/RX DSP를 합성했습니다. P&R 이후 SDF 시뮬레이션에서 2 lane **128 Gb/s** 동작을 확인하고 signoff했습니다. 128 Gb/s는 시뮬레이션 결과이며, 칩은 tape-out을 마치고 측정 중입니다.
 
 ### Centering adder
 
-- **문제** — DAC의 clock 누설과 ADC의 interleaving 때문에 spur가 생깁니다. 같은 주파수의 부채널에 늘 같은 값이 더해져 constellation이 한쪽으로 밀리고, 더해진 오차라서 곱셈인 등화로는 없앨 수 없습니다.
+- **문제** — 특정 주파수에 데이터와 무관한 spur가 생깁니다. 같은 주파수의 부채널에 늘 같은 값이 더해져 constellation이 한쪽으로 밀리고, 더해진 오차라서 곱셈인 등화로는 없앨 수 없습니다.
 - **수행 내용** — 부채널마다 I, Q 값을 더하는 회로를 TX(IFFT 앞)와 RX(FDE 뒤)에 설계했습니다. 보정값은 칩에서 SPI로 조정합니다.
 - **결과** — RTL 시뮬레이션과 FPGA(RFSoC)에서 동작을 확인했고, 2차 칩에서도 해당 부채널의 SNR과 constellation 중심이 회복됐습니다.
 

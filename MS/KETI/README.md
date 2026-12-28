@@ -10,19 +10,24 @@ DAC/ADC 기반 DMT 송수신기. 채널별 SNR에 따른 비트·전력 할당�
 
 ## 본인 담당 범위
 
-여러 기관이 블록을 나눠 맡은 공동 과제입니다. **본인 담당은 TX / RX DMT DSP입니다.**
+여러 기관이 블록을 나눠 맡은 공동 과제입니다. **본인은 TX / RX DMT DSP에 참여했고, 칩마다 한 일이 다릅니다.**
 
 | 블록 | 담당 |
 |---|---|
-| **TX / RX DMT DSP** | **본인** — 고정소수점 모델링, VHDL RTL, ModelSim·Xcelium 검증, DC 합성 |
+| **TX / RX DMT DSP** | **DGIST CASSP Lab** — 본인이 한 일은 아래 표 |
 | DAC · ADC | 한양대학교 |
 | PLL · SPI | KETI |
 | PnR | 외주 |
 | PCB 보드 | KETI · 한양대학교 |
 
-PnR은 외주로 진행됐습니다. 넘겨줄 RTL의 제약과 핀 배치를 제대로 협의하기 위해 back-end 흐름을 따로 익혔고, 그 과정은 [TSMC 28 nm Back-end Flow 실습](../PnR-28nm/README.md)에 정리했습니다.
+| 칩 | 본인이 한 일 |
+|---|---|
+| **1차 칩** (이 페이지의 칩) | TX DSP에 메모리단 추가, TX/RX DSP 합성, PnR 전후 timing 검증 (SDF), DAC/ADC와의 핀 순서 확인, 칩 측정 (공동) |
+| **2차 칩부터** | MATLAB 고정소수점 모델링, VHDL RTL, FPGA 검증, DC 합성, PnR 뒤 timing 검증 (SDF)과 signoff |
 
-> 아래 성능은 위 블록들이 합쳐진 **시스템 전체 결과**입니다.
+PnR은 모든 칩에서 외주로 진행됐고, 본인은 업체에서 받은 SDF로 timing을 검증했습니다. 넘겨줄 RTL의 제약과 핀 배치를 제대로 협의하기 위해 back-end 흐름을 따로 익혔고, 그 과정은 [TSMC 28 nm Back-end Flow 실습](../PnR-28nm/README.md)에 정리했습니다.
+
+> 아래 성능은 1차 칩에서 위 블록들이 합쳐진 **시스템 전체 결과**입니다.
 >
 > 자세한 내용은 [논문 · 발표 페이지](../../publications/README.md)를 참고하세요.
 

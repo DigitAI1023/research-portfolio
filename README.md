@@ -10,7 +10,7 @@
 
 | 프로젝트 | 분야 | 대표 결과 |
 |---|---|---|
-| [KETI DMT Transceiver](MS/KETI/README.md) | 14 nm FinFET · 설계 → tape-out → 실측 | point-to-point **51 Gb/s** · 551 mW · multidrop 보드 2종 측정 |
+| [KETI DMT Transceiver](MS/KETI/README.md) | 14 nm FinFET · DSP 합성·timing 검증 → tape-out → 실측 | point-to-point **51 Gb/s** · 551 mW · multidrop 보드 2종 측정 |
 | [On-chip Adaptive Bit/Power Loading and Equalization](MS/Adaptive-BPL/README.md) | 석사학위논문 · RTL → RFSoC → 28 nm P&R | 온칩 재적응 BER **1.4 × 10⁻¹ → 1.8 × 10⁻⁷** · 2.80 Gb/s |
 | [광대역 칩간 인터페이스](MS/Samsung-NRF/README.md) | 삼성미래기술 · NRF · TSMC 28 nm | 디코더 ON/OFF **BER 300배** |
 | [RFSoC 하드웨어 검증](MS/RFSoC/README.md) | ZCU111 · 단계별 검증 방법론 | 최대 **128-QAM** 성상 확인 |
@@ -93,7 +93,7 @@
 
 | 언어 | 사용한 곳 |
 |---|---|
-| **VHDL** | KETI DMT TRX, On-chip BPL, 3L4W 인터페이스 — DSP RTL 전반 |
+| **VHDL** | KETI DMT TRX (2차 칩부터), On-chip BPL, 3L4W 인터페이스 — DSP RTL 전반 |
 | **Verilog HDL** | 2D FSM Stochastic Computing, LEGv8 ARM CPU |
 | **MATLAB** | 전 과제 — 고정소수점 시뮬레이터, HDL 자동 생성, SPI 제어, 결과 분석, back-end flow 자동화 |
 | **Tcl** | 합성 제약(`cons.tcl`), ICC PnR 스크립트, PrimeTime STA, Vivado |

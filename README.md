@@ -10,9 +10,9 @@
 
 | 프로젝트 | 분야 | 대표 결과 |
 |---|---|---|
-| [DMT 변조 기반 고속 인터페이스 기술개발 (KETI 주관과제)](MS/KETI/README.md) | 삼성 14 nm FinFET TX/RX DSP<br>1차 칩 : 합성, timing 검증, 칩 측정<br>2차 칩부터 : MATLAB 모델링, RTL 설계, FPGA 검증, 합성 | 1차 칩 실측 **51 Gb/s**<br>2차 칩 2 lane **128 Gb/s** (P&R 이후 SDF 시뮬레이션), tape-out 완료<br>3차 칩 TX DSP 전력 **34 %** 감소 (합성 기준), tape-out 예정 |
-| [On-chip Adaptive Bit/Power Loading and Equalization](MS/Adaptive-BPL/README.md) | 석사학위논문<br>RTL 설계, FPGA 검증, 합성, TSMC 28 nm P&R | 채널이 바뀐 뒤 EVM **29.3 → 11.7 %** 회복<br>BER **1.4 × 10⁻¹ → 1.8 × 10⁻⁷** (FPGA 측정)<br>TSMC 28 nm에서 750 MHz (48 GS/s) P&R |
-| [광대역 칩간 인터페이스](MS/Samsung-NRF/README.md) | 삼성미래기술 · NRF · TSMC 28 nm<br>3L4W (3-lane 4-wire) 인터페이스의 RX DSP와 디코더 | 상관 잡음 제거 디코더 OFF → ON에서 BER **0.161 → 5.34 × 10⁻⁴** (FPGA 측정) |
+| [DMT 변조 기반 고속 인터페이스 기술개발 (KETI 주관과제)](MS/KETI/README.md) | 14 nm CMOS TX/RX DSP<br>1차 칩 : 합성, timing 검증, 실리콘 칩 측정 (송수신기 전체)<br>2차 칩부터 : MATLAB 모델링, RTL 설계, FPGA 검증, 합성 | 1차 칩 실측 **51 Gb/s**<br>2차 칩 2 lane **128 Gb/s** (P&R 이후 SDF 시뮬레이션), tape-out 완료<br>3차 칩 TX DSP 전력 **34 %** 감소 (합성 기준), tape-out 예정 |
+| [On-chip Adaptive Bit/Power Loading and Equalization](MS/Adaptive-BPL/README.md) | 석사학위논문<br>RTL 설계, FPGA 검증, 합성, 28 nm CMOS P&R | 채널이 바뀐 뒤 EVM **29.3 → 11.7 %** 회복<br>BER **1.4 × 10⁻¹ → 1.8 × 10⁻⁷** (FPGA 측정)<br>28 nm CMOS에서 750 MHz (48 GS/s) P&R |
+| [광대역 칩간 인터페이스](MS/Samsung-NRF/README.md) | 삼성미래기술 · NRF · 28 nm CMOS<br>3L4W (3-lane 4-wire) 인터페이스의 RX DSP와 디코더 | 상관 잡음 제거 디코더 OFF → ON에서 BER **0.161 → 5.34 × 10⁻⁴** (FPGA 측정) |
 | [RFSoC 하드웨어 검증](MS/RFSoC/README.md) | ZCU111 · 단계별 검증 방법론 | 최대 **128-QAM** constellation 확인 |
 | [TSMC 28 nm Back-end Flow 실습](MS/PnR-28nm/README.md) | 예제 설계(32-tap FFT) · DC → P&R → signoff 전 과정 | LVS clean · **WNS/TNS 0** |
 | [Back-end Flow 포팅 — TSMC 28 nm → Samsung 28 nm](MS/SS28-Backend-Porting/README.md) | 실제 칩의 디지털 DSP 블록 · ICC2 RM | 첫 P&R 완료 · LVS **CORRECT** |
@@ -24,7 +24,7 @@
 <td width="50%"><img src="MS/Adaptive-BPL/figures/thesis-architecture.png" alt="On-chip adaptation loop"></td>
 </tr>
 <tr>
-<td>KETI 과제 1차 칩 (14 nm FinFET) layout</td>
+<td>KETI 과제 1차 칩 (14 nm CMOS) layout</td>
 <td>석사학위논문 — bit/power loading (BPL)과 등화 (FDE)를 칩 안에서 갱신하는 DMT 송수신기</td>
 </tr>
 </table>
@@ -51,7 +51,7 @@
 </tr>
 <tr>
 <td>Regulated-Supply 8-Phase Ring VCO — CMOS 90 nm</td>
-<td>Ring Oscillator full-custom layout — TSMC 28 nm</td>
+<td>Ring Oscillator full-custom layout — CMOS 28 nm</td>
 </tr>
 </table>
 
@@ -105,18 +105,18 @@
 | **RTL 검증** | ModelSim | KETI 과제, On-chip Adaptive BPL·FDE, 3L4W 인터페이스 — FXP 모델과 bit-exact 대조 |
 | | Cadence Xcelium | KETI 과제 — P&R 이후 SDF 시뮬레이션 |
 | | Xilinx Vivado | RFSoC 구현·ILA 캡처, LEGv8 CPU RTL 시뮬레이션 |
-| **합성 · Back-end** | Synopsys Design Compiler | KETI 과제, On-chip Adaptive BPL·FDE, 3L4W 인터페이스, TSMC 28 nm P&R 실습, 2D FSM, LEGv8 CPU |
+| **합성 · Back-end** | Synopsys Design Compiler | KETI 과제, On-chip Adaptive BPL·FDE, 3L4W 인터페이스, 28 nm P&R 실습, 2D FSM, LEGv8 CPU |
 | | Synopsys Formality | RTL ↔ netlist 등가 검증 |
 | | Synopsys PrimeTime | Pre-STA · Post-STA · PT-ECO |
-| | Synopsys IC Compiler | P&R — floorplan · powerplan · CTS · route · chip finish (3L4W 인터페이스, TSMC 28 nm P&R 실습) |
-| | Synopsys IC Compiler II | P&R — On-chip Adaptive BPL·FDE (TSMC 28 nm), Reference Methodology 흐름 포팅 (Back-end Flow 포팅) |
-| | Ansys RedHawk | VCD 기반 전력·IR-drop 해석 (On-chip Adaptive BPL·FDE, TSMC 28 nm HPC+) |
+| | Synopsys IC Compiler | P&R — floorplan · powerplan · CTS · route · chip finish (3L4W 인터페이스, 28 nm P&R 실습) |
+| | Synopsys IC Compiler II | P&R — On-chip Adaptive BPL·FDE (28 nm CMOS), Reference Methodology 흐름 포팅 (Back-end Flow 포팅) |
+| | Ansys RedHawk | VCD 기반 전력·IR-drop 해석 (On-chip Adaptive BPL·FDE, 28 nm CMOS) |
 | | Synopsys StarRC | 기생 성분 추출 (SPEF) |
-| **커스텀 회로** | Cadence Virtuoso | LC VCO · BGR · CP-PLL (28 nm), Ring VCO (90 nm), Ring OSC (TSMC 28 nm) |
+| **커스텀 회로** | Cadence Virtuoso | LC VCO · BGR · CP-PLL (28 nm), Ring VCO (90 nm), Ring OSC (28 nm) |
 | | Spectre ADE | transient · AC · S-parameter · PSS · pnoise · parametric sweep |
 | | HSPICE | Ring VCO |
 | | PSpice | 2-stage cascode amplifier |
-| **Layout · 검증** | Cadence Virtuoso Layout | TSMC 28 nm Ring Oscillator, GDS merge |
+| **Layout · 검증** | Cadence Virtuoso Layout | 28 nm Ring Oscillator, GDS merge |
 | | Siemens Calibre | DRC · LVS · PEX, signoff |
 | | Microwind | CMOS 90 nm full adder — λ 기반 layout |
 | **PCB** | Altium Designer | RF up/down converter 보드 (schematic · layout · DFM/DRC) |
@@ -140,9 +140,8 @@
 
 | 공정 | 프로젝트 |
 |---|---|
-| **삼성 14 nm FinFET** | KETI 과제 — 1차, 2차 칩 tape-out 완료, 3차 칩 RTL 확정 (tape-out 예정) |
-| **TSMC 28 nm** | On-chip Adaptive BPL·FDE (P&R 완료), 3L4W 인터페이스 (tape-out 예정), Ring Oscillator full-custom, P&R 실습, Mixed-Signal |
-| **Samsung 28 nm** | Back-end Flow 포팅 — 디지털 DSP 블록 (진행 중) |
+| **14 nm CMOS** | KETI 과제 — 1차, 2차 칩 tape-out 완료, 3차 칩 RTL 확정 (tape-out 예정) |
+| **28 nm CMOS** | On-chip Adaptive BPL·FDE (P&R 완료), 3L4W 인터페이스 (tape-out 예정), Back-end Flow 포팅 (진행 중), Ring Oscillator full-custom, P&R 실습, Mixed-Signal |
 | CMOS 90 nm | Ring VCO, 1-bit Full Adder |
 | Nangate 45 nm Open Cell | 2D FSM, LEGv8 ARM CPU 합성 |
 
@@ -152,11 +151,11 @@
 
 | | |
 |---|---|
-| **알고리즘 · 모델링** | 고정소수점 시뮬레이터, bit/power loading, FEXT 제거, 상관 잡음 상쇄 |
+| **알고리즘 · 모델링** | 고정소수점 시뮬레이터, bit/power loading, FEXT cancellation, 상관 잡음 상쇄 |
 | **RTL 설계** | MATLAB→HDL 자동 생성, bit-exact 검증, 합성, clock gating |
 | **FPGA 검증** | 실시간 constellation·BER 측정, SPI 제어, 2보드 클럭 동기화 |
-| **실리콘 칩 측정** | 14 nm FinFET DMT 칩, 고속 측정 장비, MATLAB SPI 제어 |
+| **실리콘 칩 측정** | 14 nm CMOS DMT 칩, 고속 측정 장비, MATLAB SPI 제어 |
 | **PCB 설계** | RF up/down converter 보드 (Altium Designer) |
 | **디지털 Back-end** | 합성 · P&R (ICC / ICC2 RM) · 기생 추출 · STA · DRC/LVS, 공정 포팅 |
 | **아날로그 회로** | Ring VCO, LC VCO, BGR, CP-PLL, 증폭기 |
-| **Layout** | CMOS 90 nm · TSMC 28 nm full-custom, DRC/LVS, PEX |
+| **Layout** | CMOS 90 nm · 28 nm full-custom, DRC/LVS, PEX |

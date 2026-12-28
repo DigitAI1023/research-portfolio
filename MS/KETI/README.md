@@ -1,6 +1,6 @@
 # DMT(Discrete Multi-Tone) 변조 기반 고속 인터페이스 기술개발 (KETI 주관과제)
 
-DAC/ADC 기반 DMT 송수신기의 TX/RX DSP를 삼성 14 nm FinFET 공정으로 구현하는 과제입니다. 부채널별 SNR에 맞춰 bit/power loading을 하고 부채널마다 FDE (frequency-domain equalization)로 등화해, notch가 있는 채널에 대응합니다. 1차 칩과 2차 칩은 tape-out을 마쳤고, 3차 칩은 RTL이 확정되어 tape-out 예정입니다.
+DAC/ADC 기반 DMT 송수신기의 TX/RX DSP를 14 nm CMOS 공정으로 구현하는 과제입니다. 부채널별 SNR에 맞춰 bit/power loading을 하고 부채널마다 FDE (frequency-domain equalization)로 등화해, notch가 있는 채널에 대응합니다. 1차 칩과 2차 칩은 tape-out을 마쳤고, 3차 칩은 RTL이 확정되어 tape-out 예정입니다.
 
 **사용 도구** — MATLAB (고정소수점 모델링 · SPI 제어 시퀀싱) · VHDL · ModelSim · RFSoC ZCU111, Xilinx Vivado (FPGA 검증) · Synopsys Design Compiler · Cadence Xcelium (P&R 이후 SDF 시뮬레이션)
 
@@ -12,9 +12,9 @@ DAC/ADC 기반 DMT 송수신기의 TX/RX DSP를 삼성 14 nm FinFET 공정으로
 
 | 칩 | 구성 | 수행 내용 | 결과 |
 |---|---|---|---|
-| **[1차 칩](#1차-칩)** | 1 lane, 32-way<br>Wire bonding | TX/RX DSP 합성, P&R 전후 timing 검증 (SDF)<br>DSP와 DAC/ADC 사이의 핀 순서 확인<br>실리콘 칩 측정 (bit/power loading, FDE 계수 설정) | Point-to-point 채널 **51 Gb/s** (20 GS/s)<br>Multidrop 채널 27 Gb/s (16 GS/s) |
-| **[2차 칩](#2차-칩)** | 2 lane, 64-way<br>Flip-chip BGA | MATLAB 모델링, RTL 설계<br>FPGA 검증, 합성<br>P&R 이후 timing 검증 (SDF), signoff | P&R 이후 SDF 시뮬레이션에서 2 lane **128 Gb/s** 동작 확인<br>Tape-out 완료, 칩 측정 중 |
-| **[3차 칩](#3차-칩)** | 2 lane, RTL 확정<br>Tape-out 예정 | RTL 설계, FPGA 검증<br>합성 | FEXT +10 dB 시뮬레이션에서 BER **1.1 × 10⁻² → 7.3 × 10⁻⁵**<br>TX DSP 전력 **34 %** 감소 (합성 기준) |
+| **[1차 칩](#1차-칩)** | 1 lane, 32-way<br>Wire bonding | TX/RX DSP 합성, P&R 전후 timing 검증 (SDF)<br>실리콘 칩으로 송수신기 전체 측정 (TX 보드 → RX 보드)<br>(bit/power loading, FDE 계수 설정) | Point-to-point 채널 **51 Gb/s** (20 GS/s)<br>Multidrop 채널 27 Gb/s (16 GS/s) |
+| **[2차 칩](#2차-칩)** | 2 lane, 64-way<br>Flip-chip BGA | MATLAB 모델링, RTL 설계<br>FPGA 검증, 합성<br>P&R 이후 timing 검증 (SDF), signoff | P&R 이후 SDF 시뮬레이션에서 2 lane **128 Gb/s** 동작 확인<br>Tape-out 완료 |
+| **[3차 칩](#3차-칩)** | 2 lane, RTL 확정<br>Tape-out 예정 | MATLAB 모델링, RTL 설계<br>FPGA 검증, 합성 | FEXT +10 dB 시뮬레이션에서 BER **1.1 × 10⁻² → 7.3 × 10⁻⁵**<br>TX DSP 전력 **34 %** 감소 (합성 기준) |
 
 DAC/ADC, PLL, SPI, PCB 보드는 한양대학교와 KETI가 설계했습니다. P&R은 업체가 진행했고, 업체에서 받은 SDF로 timing을 검증했습니다. 제약과 핀 배치를 업체와 협의하기 위해 back-end 흐름을 익혔고, 그 과정은 [TSMC 28 nm Back-end Flow 실습](../PnR-28nm/README.md)에 정리했습니다.
 
@@ -28,7 +28,7 @@ DAC/ADC, PLL, SPI, PCB 보드는 한양대학교와 KETI가 설계했습니다. 
 
 ![TRX architecture](figures/architecture.png)
 
-TX는 bit/power loading, IFFT, CP 및 동기화 시퀀스 삽입을 수행하고, RX는 동기화, CP 제거, FFT, FDE와 QAM 복조를 수행합니다.
+TX는 bit/power loading, IFFT, CP 및 동기화 시퀀스 삽입을 수행하고, RX는 동기화, CP 제거, FFT, FDE와 QAM 복조를 수행합니다. 수신 결과는 on-chip BER counter와 constellation scanner로 확인합니다.
 
 ![FFT and scaling](figures/fft-and-scaling.png)
 
@@ -150,7 +150,7 @@ Point-to-point 기준 링크에서 51 Gb/s로 동작할 때 TRX 전력은 551 mW
 | 동기 위치를 놓치거나 두 번 검출 | **256-sample 동기 회로**<br>(기준 신호 길이 4배, 곱셈기 없음) | Peak와 잡음의 차이 약 6 dB 개선<br>(계산값) |
 | 일부 constellation이 밀림<br>(특정 주파수의 spur) | **Centering adder**<br>(부채널별 덧셈 보정) | 등화로 없앨 수 없는 오차를 제거 |
 
-세 회로의 MATLAB 모델과 RTL을 만들어 FPGA에서 검증하고, TX/RX DSP를 합성했습니다. P&R 이후 SDF 시뮬레이션에서 2 lane **128 Gb/s** 동작을 확인하고 signoff했습니다. 128 Gb/s는 시뮬레이션 결과이며, 칩은 tape-out을 마치고 측정 중입니다.
+세 회로의 MATLAB 모델과 RTL을 만들어 FPGA에서 검증하고, TX/RX DSP를 합성했습니다. P&R 이후 SDF 시뮬레이션에서 2 lane **128 Gb/s** 동작을 확인하고 signoff했습니다. 128 Gb/s는 시뮬레이션 결과이며, 칩은 tape-out을 마쳤습니다.
 
 ### Centering adder
 
@@ -162,26 +162,19 @@ Point-to-point 기준 링크에서 51 Gb/s로 동작할 때 TRX 전력은 551 mW
 
 ## 3차 칩
 
-2 lane RX에 FEXT 제거를, TX에 clock gating을 추가했습니다. RTL이 확정되어 tape-out 예정입니다.
+2 lane RX에 FEXT cancellation을, TX에 clock gating을 추가했습니다. RTL이 확정되어 tape-out 예정입니다.
 
-### FEXT 제거
+### FEXT cancellation
 
 - **문제** — 2 lane으로 확장함에 따라 옆 lane 신호가 섞여 constellation이 퍼집니다 (FEXT, far-end crosstalk).
-- **수행 내용** — FFT 뒤에서 상대 lane의 값에 부채널별 복소 계수를 곱해 더하는 FEXT 제거 회로를 64-way DSP에 맞춰 확장했고, 부채널마다 켜고 끌 수 있게 했습니다. RTL 설계와 합성을 했고, 실제 FEXT 보드를 RFSoC의 DAC과 ADC 사이에 연결해 검증했습니다.
-- **결과** — 모델 시뮬레이션에서 BER이 아래와 같이 낮아졌습니다.
-
-| 조건 | FEXT 제거 전 BER | FEXT 제거 후 BER |
-|---|---:|---:|
-| FEXT +10 dB | 1.1 × 10⁻² | **7.3 × 10⁻⁵** |
-| 기본 채널 | 2.3 × 10⁻⁴ | 6.0 × 10⁻⁵ |
-
-RTL은 fixed-point 모델과 일치합니다. FEXT 보드 실험(FEXT 제거 회로 on)에서 lane별 BER은 1.3 × 10⁻⁶, 6.3 × 10⁻⁸이었습니다.
+- **수행 내용** — FFT 뒤에서 상대 lane의 값에 부채널별 복소 계수를 곱해 더하는 FEXT cancellation 회로를 64-way DSP에 맞춰 확장했고, 부채널마다 켜고 끌 수 있게 했습니다. RTL 설계와 합성을 했고, 실제 FEXT 보드를 RFSoC의 DAC과 ADC 사이에 연결해 FEXT cancellation을 검증했습니다.
+- **결과** — 모델 시뮬레이션(FEXT +10 dB)에서 BER이 **1.1 × 10⁻² → 7.3 × 10⁻⁵**로 낮아졌습니다. FEXT 보드 실험(FEXT cancellation on)에서 lane별 BER은 1.3 × 10⁻⁶, 6.3 × 10⁻⁸이었습니다.
 
 ### Clock gating
 
 - **문제** — 1차 칩은 전력 소모가 크고, 그중 64 %를 DSP가 씁니다 (551 mW 중 354 mW, 51 Gb/s 실측). 값이 바뀌지 않는 register에도 clock이 계속 들어갑니다.
 - **수행 내용** — 3차 칩 TX DSP에 clock gating을 추가하고 합성을 최적화했습니다 (compile_ultra).
-- **결과** — 같은 회로의 기존 합성과 비교해 TX DSP 전력이 **34 %**, 셀 면적이 **32 %** 줄었습니다 (합성 netlist 기준). Netlist 시뮬레이션은 RTL과 일치합니다.
+- **결과** — 같은 회로의 기존 합성과 비교해 TX DSP 전력이 **34 %**, 셀 면적이 **32 %** 줄었습니다 (합성 netlist 기준).
 
 ---
 

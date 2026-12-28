@@ -110,7 +110,7 @@ DGIST 석사학위논문 (2027) · 심사 통과 (2026-11)
 - 논문에서 비교한 기존 DMT 유선 구현은 할당 프로파일을 칩 밖에서 계산하거나 칩 안에서는 등화기만 적응시켰지만, 이 송수신기는 채널이 바뀐 뒤 할당 프로파일과 등화기를 호스트 연산 없이 모두 복원합니다.
 - RFSoC 프로토타입(2.048 GS/s, 64-point FFT, 최대 31 부채널)에서 다중 분기 버스(MDB) 채널에 송신 경로의 프로그램 가능 FIR로 반사를 더해 채널 변화를 재현했습니다. TX·RX DSP를 같은 RFSoC에 구현해 수신측 BPL 엔진이 송신 설정을 내부 경로로 직접 갱신하며, 송·수신 칩이 분리된 링크에는 back-channel이 필요합니다.
 - **변경된 채널(1 GHz 부근 삽입 손실 7.5 dB, 0.64 GHz 노치 11.9 dB)에서 온칩 적응을 켜자, 2.80 Gb/s의 측정 BER이 1.4 × 10⁻¹ → 1.8 × 10⁻⁷로 낮아졌습니다.**
-- 같은 TX/RX DSP를 TSMC 28 nm로 P&R해 두 DSP 모두 TT 코너(0.9 V, 85°C, worst-RC)에서 750 MHz 타이밍을 만족했습니다. physical-only 셀을 제외한 디지털 셀 면적은 TX 0.138 mm², RX 0.331 mm², 같은 조건의 추정 디지털 DSP 전력은 TX 약 220.2 mW, RX 약 333.9 mW입니다.
+- 같은 TX/RX DSP를 28 nm CMOS로 P&R해 두 DSP 모두 TT 코너(0.9 V, 85°C, worst-RC)에서 750 MHz 타이밍을 만족했습니다. physical-only 셀을 제외한 디지털 셀 면적은 TX 0.138 mm², RX 0.331 mm², 같은 조건의 추정 디지털 DSP 전력은 TX 약 220.2 mW, RX 약 333.9 mW입니다.
 
 설계·검증·측정 내용은 [On-chip Adaptive Bit/Power Loading and Equalization 페이지](../MS/Adaptive-BPL/README.md)에 정리되어 있습니다.
 

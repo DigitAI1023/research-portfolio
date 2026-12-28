@@ -2,16 +2,16 @@
 
 **온칩 적응형 비트·전력 할당 및 등화를 적용한 DMT 유선 송수신기 — 석사학위논문**
 
-DMT 유선 송수신기는 부채널마다 비트 수와 송신 전력을 정하는 비트·전력 할당(BPL)과 주파수 영역 등화(FDE)로 주파수 선택적 채널에 대응합니다. 그런데 한 채널에 맞춘 설정은 채널이 바뀌면 맞지 않습니다. 논문에서 비교한 기존 DMT 유선 구현은 할당을 칩 밖에서 계산하거나, 칩 안에서는 등화기만 갱신했습니다. 석사학위논문에서는 수신 파일럿 오차만으로 비트 할당, 송신 전력 할당 계수, 수신 데이터 이득, FDE 계수를 모두 칩 안에서 갱신하는 실시간 DMT 송수신기를 설계했습니다. RFSoC에서 실시간으로 검증했고, 같은 TX/RX DSP를 TSMC 28 nm에서 P&R했습니다. **채널이 바뀌면 호스트 명령 없이 칩 안에서 할당과 등화기를 함께 다시 맞춥니다.**
+DMT 유선 송수신기는 부채널마다 비트 수와 송신 전력을 정하는 비트·전력 할당(BPL)과 주파수 영역 등화(FDE)로 주파수 선택적 채널에 대응합니다. 그런데 한 채널에 맞춘 설정은 채널이 바뀌면 맞지 않습니다. 논문에서 비교한 기존 DMT 유선 구현은 할당을 칩 밖에서 계산하거나, 칩 안에서는 등화기만 갱신했습니다. 석사학위논문에서는 수신 파일럿 오차만으로 비트 할당, 송신 전력 할당 계수, 수신 데이터 이득, FDE 계수를 모두 칩 안에서 갱신하는 실시간 DMT 송수신기를 설계했습니다. RFSoC에서 실시간으로 검증했고, 같은 TX/RX DSP를 28 nm CMOS에서 P&R했습니다. **채널이 바뀌면 호스트 명령 없이 칩 안에서 할당과 등화기를 함께 다시 맞춥니다.**
 
-**사용 도구** — RTL 설계 · ZCU111 RFSoC (프로그래머블 로직 · RF data converter · VIO/ILA · SPI) · Synopsys Design Compiler · IC Compiler II · StarRC · PrimeTime (TSMC 28 nm HPC+ 합성·P&R·RC 추출·STA) · Ansys RedHawk (VCD 기반 전력·IR-drop 해석)
+**사용 도구** — RTL 설계 · ZCU111 RFSoC (프로그래머블 로직 · RF data converter · VIO/ILA · SPI) · Synopsys Design Compiler · IC Compiler II · StarRC · PrimeTime (28 nm CMOS 합성·P&R·RC 추출·STA) · Ansys RedHawk (VCD 기반 전력·IR-drop 해석)
 
 | | |
 |---|---|
 | 제목 | *A Discrete Multitone Wireline Transceiver With On-Chip Adaptive Bit and Power Loading and Equalization* |
 | 학위논문 | DGIST 석사학위논문 (2027) · 심사 통과 (2026-11) |
 | 분야 | 고속 유선 통신 DSP · DMT 송수신기 · 적응 신호처리 |
-| 구현 | RTL 설계 → RFSoC 실시간 검증 → TSMC 28 nm P&R (750 MHz, 48 GS/s) |
+| 구현 | RTL 설계 → RFSoC 실시간 검증 → 28 nm CMOS P&R (750 MHz, 48 GS/s) |
 | 대표 결과 | 채널이 바뀐 뒤 EVM 29.3 → 11.7 % 회복 · BER 1.4 × 10⁻¹ → 1.8 × 10⁻⁷ (2.80 Gb/s, FPGA 측정) |
 
 ---
@@ -285,7 +285,7 @@ FIR 채널은 DSP 클럭마다 연속된 16-bit 샘플 64개를 처리하고, �
 
 ### 8.1 구현 흐름과 타이밍
 
-제안한 DSP 구조의 디지털 구현 비용을 보려고 TX와 RX를 TSMC 28 nm HPC+ 표준 셀로 각각 독립 블록으로 구현했습니다. RTL 합성 뒤 배치, 클럭 트리 합성, 배선을 거쳤고 타이밍 분석과 ECO로 다듬었습니다. RFSoC 내장 DAC/ADC와 FPGA 전용 ILA는 면적·전력에서 뺐습니다.
+제안한 DSP 구조의 디지털 구현 비용을 보려고 TX와 RX를 28 nm CMOS 표준 셀로 각각 독립 블록으로 구현했습니다. RTL 합성 뒤 배치, 클럭 트리 합성, 배선을 거쳤고 타이밍 분석과 ECO로 다듬었습니다. RFSoC 내장 DAC/ADC와 FPGA 전용 ILA는 면적·전력에서 뺐습니다.
 
 64-way 데이터패스의 목표 클럭은 750 MHz이고, 클럭당 64 샘플이면 샘플 처리량은 48 GS/s입니다. 이 값은 배치·배선된 디지털 데이터패스의 처리 능력이며, 같은 속도의 변환기와 물리 채널로 잰 링크 결과가 아닙니다. 실측은 2.048 GS/s RFSoC 동작입니다.
 
@@ -322,7 +322,7 @@ TX의 배치 셀 면적(physical-only 셀 포함)은 약 0.192752 mm²로 블록
 
 ### 8.3 추정 전력
 
-최종 레이아웃, 전류 모델, VCD 활동으로 RedHawk 해석을 했습니다. 조건은 TSMC 28 nm HPC+, TT, 0.9 V, 85°C, worst-RC(TT85/worst-RC)입니다. TX는 1,100 사이클 VCD 창(1.332 ns 주기에서 1.465 µs)을, RX는 BPL과 파일럿 SS-LMS를 모두 켠 온칩 테스트벤치의 LOCKED 상태 1,153 사이클(약 1.537 µs)을 썼습니다. 변환기, 아날로그 회로, RFSoC 보드 전력은 포함하지 않습니다.
+최종 레이아웃, 전류 모델, VCD 활동으로 RedHawk 해석을 했습니다. 조건은 28 nm CMOS, TT, 0.9 V, 85°C, worst-RC(TT85/worst-RC)입니다. TX는 1,100 사이클 VCD 창(1.332 ns 주기에서 1.465 µs)을, RX는 BPL과 파일럿 SS-LMS를 모두 켠 온칩 테스트벤치의 LOCKED 상태 1,153 사이클(약 1.537 µs)을 썼습니다. 변환기, 아날로그 회로, RFSoC 보드 전력은 포함하지 않습니다.
 
 | | TX DSP | RX DSP |
 |---|---:|---:|

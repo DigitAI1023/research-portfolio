@@ -167,8 +167,8 @@ Point-to-point 기준 링크에서 51 Gb/s로 동작할 때 TRX 전력은 551 mW
 ### FEXT cancellation
 
 - **문제** — 2 lane으로 확장함에 따라 옆 lane 신호가 섞여 constellation이 퍼집니다 (FEXT, far-end crosstalk).
-- **수행 내용** — FFT 뒤에서 상대 lane의 값에 부채널별 복소 계수를 곱해 더하는 FEXT cancellation 회로를 64-way DSP에 맞춰 확장했고, 부채널마다 켜고 끌 수 있게 했습니다. RTL 설계와 합성을 했고, 실제 FEXT 보드를 RFSoC의 DAC과 ADC 사이에 연결해 FEXT cancellation을 검증했습니다.
-- **결과** — 모델 시뮬레이션(FEXT +10 dB)에서 BER이 **1.1 × 10⁻² → 7.3 × 10⁻⁵**로 낮아졌습니다. FEXT 보드 실험(FEXT cancellation on)에서 lane별 BER은 1.3 × 10⁻⁶, 6.3 × 10⁻⁸이었습니다.
+- **수행 내용** — FFT 뒤에서 상대 lane의 값에 부채널별 복소 계수를 곱해 더하는 FEXT cancellation 회로를 64-way DSP에 맞춰 확장했고, 부채널마다 켜고 끌 수 있게 했습니다. RTL 설계와 합성을 했고, 실제 FEXT 보드를 RFSoC의 DAC과 ADC 사이에 연결해 FEXT cancellation 회로의 동작을 확인했습니다.
+- **결과** — 채널의 FEXT를 10 dB 키운 MATLAB 시뮬레이션에서 lane 1의 BER이 **1.1 × 10⁻² → 7.3 × 10⁻⁵**로 낮아졌습니다. FEXT 보드 실험(FEXT cancellation on)에서 lane별 BER은 1.3 × 10⁻⁶, 6.3 × 10⁻⁸이었습니다.
 
 ### Clock gating
 

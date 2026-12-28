@@ -5,7 +5,7 @@ DGIST CASSP Lab. 고속 유선 인터페이스용 DMT DSP의 MATLAB 모델링, R
 | 프로젝트 | 분야 | 대표 결과 |
 |---|---|---|
 | [DMT 변조 기반 고속 인터페이스 기술개발 (KETI 주관과제)](KETI/README.md) | 14 nm CMOS TX/RX DSP<br>1차 칩 : 합성, timing 검증, 실리콘 칩 측정 (송수신기 전체)<br>2차 칩부터 : MATLAB 모델링, RTL 설계, FPGA 검증, 합성 | 1차 칩 실측 **51 Gb/s**<br>2차 칩 2 lane **128 Gb/s** (P&R 이후 SDF 시뮬레이션), tape-out 완료<br>3차 칩 TX DSP 전력 **34 %** 감소 (합성 기준), tape-out 예정 |
-| [On-chip Adaptive Bit/Power Loading and Equalization](Adaptive-BPL/README.md) | 석사학위논문<br>RTL 설계, FPGA 검증, 합성, 28 nm CMOS P&R | 채널이 바뀐 뒤 EVM **29.3 → 11.7 %** 회복<br>BER **1.4 × 10⁻¹ → 1.8 × 10⁻⁷** (FPGA 측정)<br>28 nm CMOS에서 750 MHz (48 GS/s) P&R |
+| [On-chip Adaptive Bit/Power Loading and Equalization](Adaptive-BPL/README.md) | 석사학위논문<br>MATLAB 모델링, RTL 설계, FPGA 검증, 합성, 28 nm CMOS P&R | 채널이 바뀐 뒤 EVM **29.3 → 11.7 %** 회복<br>BER **1.4 × 10⁻¹ → 1.8 × 10⁻⁷** (FPGA 측정)<br>28 nm CMOS에서 750 MHz (48 GS/s) P&R |
 | [광대역 칩간 인터페이스](Samsung-NRF/README.md) | 삼성미래기술 · NRF · 28 nm CMOS<br>3L4W (3-lane 4-wire) 인터페이스의 RX DSP와 디코더 | 상관 잡음 제거 디코더 OFF → ON에서 BER **0.161 → 5.34 × 10⁻⁴** (FPGA 측정) |
 | [RFSoC 하드웨어 검증](RFSoC/README.md) | ZCU111 · 단계별 검증 방법론 | 최대 **128-QAM** constellation 확인 |
 | [TSMC 28 nm Back-end Flow 실습](PnR-28nm/README.md) | 예제 설계(32-tap FFT) · DC → P&R → signoff 전 과정 | LVS clean · **WNS/TNS 0** |
@@ -20,7 +20,7 @@ DGIST CASSP Lab. 고속 유선 인터페이스용 DMT DSP의 MATLAB 모델링, R
 
 **Back-end** — KETI 과제에서 P&R 업체와 제약, 핀 배치를 협의하기 위해 back-end 흐름을 익혔습니다. 32-tap FFT를 예제로 **DC 합성부터 P&R, signoff까지 28 nm CMOS에서 직접 수행했습니다.**
 
-**석사학위논문** — KETI 과제 칩은 채널이 바뀔 때마다 PC에서 다시 측정하고 설정해야 합니다. 석사학위논문에서는 이 과정을 칩 안의 제어 루프로 설계했습니다. EVM monitor가 수신 오차를 재면 BPL (bit and power loading) engine이 부채널별 bit와 전력을, SS-LMS engine이 등화 계수를 갱신해 **채널이 바뀌어도 외부 명령 없이 설정을 다시 맞춥니다.** TX와 RX를 ZCU111 RFSoC 한 대에 구현해 실시간으로 검증했고 (EVM 29.3 → 11.7 % 회복, 2.80 Gb/s에서 BER 1.4 × 10⁻¹ → 1.8 × 10⁻⁷), 같은 TX/RX DSP를 28 nm CMOS에서 750 MHz (48 GS/s)로 P&R했습니다.
+**석사학위논문** — KETI 과제 칩은 채널이 바뀔 때마다 PC에서 다시 측정하고 설정해야 합니다. 석사학위논문에서는 이 과정을 칩 안의 제어 루프로 만들어 MATLAB 모델링부터 RTL 설계까지 직접 했습니다. EVM monitor가 수신 오차를 재면 BPL (bit and power loading) engine이 부채널별 bit와 전력을, SS-LMS engine이 등화 계수를 갱신해 **채널이 바뀌어도 외부 명령 없이 설정을 다시 맞춥니다.** TX와 RX를 ZCU111 RFSoC 한 대에 구현해 실시간으로 검증했고 (EVM 29.3 → 11.7 % 회복, 2.80 Gb/s에서 BER 1.4 × 10⁻¹ → 1.8 × 10⁻⁷), 같은 TX/RX DSP를 28 nm CMOS에서 750 MHz (48 GS/s)로 P&R했습니다.
 
 **레인 확장** — 삼성미래기술·NRF 과제에서는 같은 DMT 데이터패스를 다중 레인으로 확장했습니다. 3개 lane을 4개 wire로 보내면서 레인 간 상관 잡음을 디지털 영역에서 상쇄합니다.
 

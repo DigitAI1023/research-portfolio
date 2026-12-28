@@ -4,14 +4,14 @@
 
 DMT 유선 송수신기는 부채널마다 비트 수와 송신 전력을 정하는 비트·전력 할당(BPL)과 주파수 영역 등화(FDE)로 주파수 선택적 채널에 대응합니다. 그런데 한 채널에 맞춘 설정은 채널이 바뀌면 맞지 않습니다. 논문에서 비교한 기존 DMT 유선 구현은 할당을 칩 밖에서 계산하거나, 칩 안에서는 등화기만 갱신했습니다. 석사학위논문에서는 수신 파일럿 오차만으로 비트 할당, 송신 전력 할당 계수, 수신 데이터 이득, FDE 계수를 모두 칩 안에서 갱신하는 실시간 DMT 송수신기를 설계했습니다. RFSoC에서 실시간으로 검증했고, 같은 TX/RX DSP를 28 nm CMOS에서 P&R했습니다. **채널이 바뀌면 호스트 명령 없이 칩 안에서 할당과 등화기를 함께 다시 맞춥니다.**
 
-**사용 도구** — RTL 설계 · ZCU111 RFSoC (프로그래머블 로직 · RF data converter · VIO/ILA · SPI) · Synopsys Design Compiler · IC Compiler II · StarRC · PrimeTime (28 nm CMOS 합성·P&R·RC 추출·STA) · Ansys RedHawk (VCD 기반 전력·IR-drop 해석)
+**사용 도구** — MATLAB (fixed-point 모델링) · RTL 설계 · ZCU111 RFSoC (프로그래머블 로직 · RF data converter · VIO/ILA · SPI) · Synopsys Design Compiler · IC Compiler II · StarRC · PrimeTime (28 nm CMOS 합성·P&R·RC 추출·STA) · Ansys RedHawk (VCD 기반 전력·IR-drop 해석)
 
 | | |
 |---|---|
 | 제목 | *A Discrete Multitone Wireline Transceiver With On-Chip Adaptive Bit and Power Loading and Equalization* |
 | 학위논문 | DGIST 석사학위논문 (2027) · 심사 통과 (2026-11) |
 | 분야 | 고속 유선 통신 DSP · DMT 송수신기 · 적응 신호처리 |
-| 구현 | RTL 설계 → RFSoC 실시간 검증 → 28 nm CMOS P&R (750 MHz, 48 GS/s) |
+| 구현 | MATLAB 모델링 → RTL 설계 → RFSoC 실시간 검증 → 28 nm CMOS P&R (750 MHz, 48 GS/s) |
 | 대표 결과 | 채널이 바뀐 뒤 EVM 29.3 → 11.7 % 회복 · BER 1.4 × 10⁻¹ → 1.8 × 10⁻⁷ (2.80 Gb/s, FPGA 측정) |
 
 ---

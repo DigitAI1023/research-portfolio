@@ -11,7 +11,7 @@
 | 프로젝트 | 분야 | 대표 결과 |
 |---|---|---|
 | [DMT 변조 기반 고속 인터페이스 기술개발 (KETI 주관과제)](MS/KETI/README.md) | 14 nm CMOS TX/RX DSP<br>1차 칩 : 합성, timing 검증, 실리콘 칩 측정 (송수신기 전체)<br>2차 칩부터 : MATLAB 모델링, RTL 설계, FPGA 검증, 합성 | 1차 칩 실측 **51 Gb/s**<br>2차 칩 2 lane **128 Gb/s** (P&R 이후 SDF 시뮬레이션), tape-out 완료<br>3차 칩 TX DSP 전력 **34 %** 감소 (합성 기준), tape-out 예정 |
-| [On-chip Adaptive Bit/Power Loading and Equalization](MS/Adaptive-BPL/README.md) | 석사학위논문<br>RTL 설계, FPGA 검증, 합성, 28 nm CMOS P&R | 채널이 바뀐 뒤 EVM **29.3 → 11.7 %** 회복<br>BER **1.4 × 10⁻¹ → 1.8 × 10⁻⁷** (FPGA 측정)<br>28 nm CMOS에서 750 MHz (48 GS/s) P&R |
+| [On-chip Adaptive Bit/Power Loading and Equalization](MS/Adaptive-BPL/README.md) | 석사학위논문<br>MATLAB 모델링, RTL 설계, FPGA 검증, 합성, 28 nm CMOS P&R | 채널이 바뀐 뒤 EVM **29.3 → 11.7 %** 회복<br>BER **1.4 × 10⁻¹ → 1.8 × 10⁻⁷** (FPGA 측정)<br>28 nm CMOS에서 750 MHz (48 GS/s) P&R |
 | [광대역 칩간 인터페이스](MS/Samsung-NRF/README.md) | 삼성미래기술 · NRF · 28 nm CMOS<br>3L4W (3-lane 4-wire) 인터페이스의 RX DSP와 디코더 | 상관 잡음 제거 디코더 OFF → ON에서 BER **0.161 → 5.34 × 10⁻⁴** (FPGA 측정) |
 | [RFSoC 하드웨어 검증](MS/RFSoC/README.md) | ZCU111 · 단계별 검증 방법론 | 최대 **128-QAM** constellation 확인 |
 | [TSMC 28 nm Back-end Flow 실습](MS/PnR-28nm/README.md) | 예제 설계(32-tap FFT) · DC → P&R → signoff 전 과정 | LVS clean · **WNS/TNS 0** |
